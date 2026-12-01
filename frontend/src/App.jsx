@@ -1,68 +1,98 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useRef, useState } from 'react'
 import { BookIllustration, Icon, LoopIcon } from './Icons.jsx'
-import { api } from './api.js'
+import { api, postJson } from './api.js'
 import { Session } from './Session.jsx'
+import { clearDraft } from './useDraft.js'
 
+const policyNames = { fixed: 'Fixed practice', adaptive: 'Adaptive practice', comparison: 'Compare approaches' }
 export function App() {
   const [language, setLanguage] = useState('en')
   const [split, setSplit] = useState('practice')
+  const [mode, setMode] = useState('fixed')
   const [view, setView] = useState('reading')
   const [catalog, setCatalog] = useState([])
+  const [sessions, setSessions] = useState([])
   const [selected, setSelected] = useState(null)
-  const [seen, setSeen] = useState([])
-  const [results, setResults] = useState([])
   const [health, setHealth] = useState(null)
-  const [healthError, setHealthError] = useState('')
+  const [report, setReport] = useState(null)
+  const [benchmark, setBenchmark] = useState(null)
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(false)
   const [opening, setOpening] = useState(false)
-  const [healthLoading, setHealthLoading] = useState(false)
+  const [remove, setRemove] = useState(null)
   const [attempt, setAttempt] = useState(0)
-  const [catalogAttempt, setCatalogAttempt] = useState(0)
-
-  useEffect(() => {
-    const controller = new AbortController()
-    setHealthLoading(true)
-    setHealthError('')
-    api('/health', { signal: controller.signal, timeoutMs: 5000 }).then(value => { if (!controller.signal.aborted) setHealth(value) }).catch(failure => { if (!controller.signal.aborted) { setHealth(null); setHealthError(failure.message) } }).finally(() => { if (!controller.signal.aborted) setHealthLoading(false) })
-    return () => controller.abort()
-  }, [attempt])
+  const pendingStart = useRef(null)
 
   useEffect(() => {
     const controller = new AbortController()
     setLoading(true)
     setError('')
-    setCatalog([])
-    api(`/passages?language=${language}&split=${split}`, { signal: controller.signal }).then(value => { if (!controller.signal.aborted) setCatalog(value) }).catch(failure => { if (!controller.signal.aborted) setError(failure.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
+    setCatalog([]); setSessions([]); setReport(null)
+    Promise.all([
+      api('/health', { signal: controller.signal }),
+      api(`/passages?language=${language}&split=${split}`, { signal: controller.signal }),
+      api(`/sessions?language=${language}`, { signal: controller.signal }),
+      api(`/policy-report?language=${language}`, { signal: controller.signal }),
+      api('/benchmarks/latest', { signal: controller.signal }),
+    ]).then(([status, passages, saved, comparison, measured]) => {
+      if (controller.signal.aborted) return
+      setHealth(status); setCatalog(passages); setSessions(saved); setReport(comparison); setBenchmark(measured)
+    }).catch(failure => { if (!controller.signal.aborted) setError(failure.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
     return () => controller.abort()
-  }, [language, split, catalogAttempt])
+  }, [language, split, attempt])
 
-  async function openPassage(id) {
+  async function openPassage(passageId) {
     if (opening) return
-    setOpening(true)
-    setError('')
+    setOpening(true); setError('')
     try {
-      const passage = await api(`/passages/${id}`)
-      setSeen(value => [...new Set([...value, id])])
-      setSelected(passage)
-    } catch (failure) { setError(failure.message) }
+      if (!pendingStart.current || pendingStart.current.passage_id !== passageId) pendingStart.current = { id: crypto.randomUUID(), passage_id: passageId, mode }
+      const created = await postJson('/sessions', pendingStart.current)
+      const saved = await api(`/sessions/${created.id}`)
+      pendingStart.current = null
+      setSelected(saved)
+    } catch (failure) { setError(failure.message); setAttempt(value => value + 1) }
     finally { setOpening(false) }
   }
 
-  const languageResults = results.filter(result => result.language === language)
-  const visibleCatalog = catalog.filter(passage => split !== 'evaluation' || !seen.includes(passage.id))
+  async function resume(id) {
+    setOpening(true); setError('')
+    try { setSelected(await api(`/sessions/${id}`)) }
+    catch (failure) { setError(failure.message) }
+    finally { setOpening(false) }
+  }
+
+  async function deleteSaved() {
+    setOpening(true); setError('')
+    try { await api(`/sessions/${remove.id}`, { method: 'DELETE' }); clearDraft(remove.id); setRemove(null); setAttempt(value => value + 1) }
+    catch (failure) { setError(failure.message) }
+    finally { setOpening(false) }
+  }
+
+  function leave() { setSelected(null); setAttempt(value => value + 1) }
+  const visible = catalog.filter(p => split !== 'evaluation' || !sessions.some(session => session.passage_id === p.id))
+  const finished = sessions.filter(session => session.status === 'completed')
+  const active = sessions.filter(session => session.status === 'active')
+  const measured = benchmark?.languages?.find(item => item.language === language)
   return <div className={`app ${selected ? 'is-focused' : ''}`}>
     <a className="skip-link" href="#main">Skip to content</a>
-    <aside className="sidebar"><a href="/" className="brand" aria-label="ReadLoops home"><LoopIcon /><span>readloops</span></a><nav aria-label="Main navigation">{[['reading', 'book', 'Read'], ['progress', 'check', 'This visit'], ['setup', 'settings', 'Setup']].map(([name, icon, label]) => <button key={name} className={`nav-button ${view === name ? 'is-selected' : ''}`} aria-label={label} aria-current={view === name ? 'page' : undefined} disabled={opening} onClick={() => setView(name)}><Icon name={icon} /><span>{label}</span></button>)}</nav><div className="sidebar-footer"><span className="tiny-book"><Icon name="book" /></span><span>English & Greek<br /><small>Reading practice for adults</small></span></div></aside>
-    <div className="workspace"><header className="topbar"><span className="page-label">{selected ? 'Reading session' : view === 'setup' ? 'Local setup' : view === 'progress' ? 'This visit' : 'Reading practice'}</span><span className="age-label">18+</span></header>
-      <main id="main" tabIndex={-1}>{selected ? <Session key={selected.id} passage={selected} onFinish={result => setResults(value => [...value, result])} onLeave={() => setSelected(null)} /> : view === 'setup' ? <section className="setup-card"><span className="setup-icon"><Icon name="settings" /></span><h1>Local setup</h1><div className="connection-row"><span>Backend connection</span><strong role="status">{healthLoading ? 'Checking...' : health ? 'Connected' : 'Unavailable'}</strong></div><div className="connection-row"><span>Speech model</span><strong>{health?.speech?.ready ? 'Ready on CPU' : 'Not ready'}</strong></div>{healthError && <p className="error-message" role="alert">{healthError}</p>}{health && !health.speech?.ready && <p className="connection-help">Run <code>.\.venv\Scripts\python.exe backend\download_model.py</code> from the project folder, then check again.</p>}<button className="primary-button" disabled={healthLoading} onClick={() => setAttempt(value => value + 1)}>Check connection</button><div className="setup-note"><h2>On this computer</h2><p>Whisper base / CPU INT8. Audio is processed locally. You can also complete a reading session without recording.</p><p>Sessions are not saved after refresh yet.</p></div></section> : <>
-        <div className="page-heading"><div><h1>{view === 'progress' ? 'This visit' : 'Let’s read.'}</h1><p>{view === 'progress' ? 'English and Greek results stay separate.' : 'A short passage. Your own pace.'}</p></div><div className="language-picker" role="group" aria-label="Reading language"><button disabled={opening} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}><span className="language-symbol english" aria-hidden="true">Aa</span>English</button><button lang="el" disabled={opening} aria-pressed={language === 'el'} onClick={() => setLanguage('el')}><span className="language-symbol greek" aria-hidden="true">Ω</span>Ελληνικά</button></div></div>
-        {view === 'progress' ? <section className="flow-card"><p className="notice-box">Results last until refresh. Unseen checks use separate passages, but a new visit cannot yet remember what you have read.</p>{['practice', 'evaluation'].map(group => <div key={group}><h2>{group === 'practice' ? 'Practice' : 'Unseen checks'}</h2>{!languageResults.some(result => result.split === group) && <p className="muted">No completed sessions yet.</p>}<ul className="result-list">{languageResults.filter(result => result.split === group).map(result => <li key={result.id}><strong lang={language}>{result.title}</strong><span>Exercise: {result.exerciseCorrect ? 'correct' : 'reviewed'} / {result.compared ? `${result.kept} word suggestions kept` : 'no word comparison'} / {result.seconds}s</span><small>{result.mode === 'manual' ? 'Typed or self-reviewed' : result.mode === 'speech-edited' ? 'Edited local transcript' : 'Local transcript'}{result.compared ? ` / text difference rate: ${(result.wordDifferenceRate * 100).toFixed(1)}%` : ''}</small></li>)}</ul></div>)}<p className="small-note">The text difference rate compares passage words with transcript words before dismissed suggestions. It can exceed 100% with many extra words. It is not a reading ability or pronunciation score. The passage sets are not calibrated for difficulty.</p></section> : <>
+    <aside className="sidebar"><a href="/" className="brand" aria-label="ReadLoops home"><LoopIcon /><span>readloops</span></a><nav aria-label="Main navigation">{[['reading', 'book', 'Read'], ['progress', 'check', 'Progress'], ['compare', 'focus', 'Compare'], ['setup', 'settings', 'Setup']].map(([name, icon, label]) => <button key={name} className={`nav-button ${view === name ? 'is-selected' : ''}`} aria-label={label} aria-current={view === name ? 'page' : undefined} disabled={opening} onClick={() => setView(name)}><Icon name={icon} /><span>{label}</span></button>)}</nav><div className="sidebar-footer"><span className="tiny-book"><Icon name="book" /></span><span>English & Greek<br /><small>Reading practice for adults</small></span></div></aside>
+    <div className="workspace"><header className="topbar"><span className="page-label">{selected ? 'Reading session' : { reading: 'Reading practice', progress: 'Saved progress', compare: 'Practice comparison', setup: 'Local setup' }[view]}</span><span className="age-label">18+</span></header>
+      <main id="main" tabIndex={-1}>{selected ? <Session key={selected.id} passage={selected.passage} savedSession={selected} onFinish={() => {}} onLeave={leave} /> : <>
+        <div className="page-heading"><div><h1>{{ reading: 'Let’s read.', progress: 'Your progress', compare: 'Compare approaches', setup: 'Local setup' }[view]}</h1><p>{view === 'reading' ? 'A short passage. Your own pace.' : 'Saved on this computer. Separate results for each language.'}</p></div><div className="language-picker" role="group" aria-label="Reading language"><button disabled={opening} aria-pressed={language === 'en'} onClick={() => setLanguage('en')}><span className="language-symbol english" aria-hidden="true">Aa</span>English</button><button lang="el" disabled={opening} aria-pressed={language === 'el'} onClick={() => setLanguage('el')}><span className="language-symbol greek" aria-hidden="true">Ω</span>Ελληνικά</button></div></div>
+        {error && <div className="error-message" role="alert"><p>{error}</p><button className="secondary-button" onClick={() => setAttempt(value => value + 1)}>Retry connection</button></div>}
+        {loading && <p role="status">Loading saved data...</p>}
+        {view === 'reading' && <>
           <div className="mode-picker" role="group" aria-label="Passage set"><button disabled={opening} aria-pressed={split === 'practice'} onClick={() => setSplit('practice')}>Practice</button><button disabled={opening} aria-pressed={split === 'evaluation'} onClick={() => setSplit('evaluation')}>Unseen check</button></div>
-          {split === 'evaluation' && <p className="notice-box">These passages are separate from practice. Opening one removes it from this visit’s unseen list, even if you leave early. Refreshing resets this list.</p>}
-          {error && <div className="error-message" role="alert"><p>{error}</p><button className="secondary-button" onClick={() => setCatalogAttempt(value => value + 1)}>Retry loading passages</button></div>}
-          <div className="reading-layout"><section className="passage-list" aria-label="Choose a passage">{loading ? <p role="status">Loading passages...</p> : visibleCatalog.map(passage => <article className="passage-choice" key={passage.id}><span className="mini-book"><Icon name="book" /></span><div><h2 lang={language}>{passage.title}</h2><p>{passage.word_count} words / {language === 'en' ? 'English' : 'Greek'}</p></div><button className="secondary-button" disabled={opening} onClick={() => openPassage(passage.id)}>Read</button></article>)}{!loading && !error && !visibleCatalog.length && <p className="notice-box">You have opened every unseen passage in this language during this visit. Return to practice to read again.</p>}{opening && <p role="status">Opening passage...</p>}</section><aside className="reading-aside"><section className="start-card"><div className="illustration-area"><BookIllustration /></div><div className="start-content"><h2>Read. Review. Practise.</h2><p>Choose a passage to begin.<br />Recording is optional.</p></div></section><section className="reading-tip"><span className="tip-icon"><Icon name="sound" /></span><div><h3>Your words, your say</h3><p>Correct the transcript and dismiss any suggestion that does not fit your reading.</p></div></section></aside></div>
+          {split === 'practice' ? <div className="policy-choice"><label htmlFor="policy">Exercise selection</label><select id="policy" value={mode} disabled={opening} onChange={event => setMode(event.target.value)}>{Object.entries(policyNames).map(([value, label]) => <option key={value} value={value}>{label}</option>)}</select><p className="small-note">{mode === 'fixed' ? 'Consistent rules choose an exercise from your word review.' : mode === 'adaptive' ? 'Uses past exercise answers in this language and occasionally tries another exercise.' : 'Randomly assigns fixed or adaptive selection for a fairer comparison. No approach is known to be better yet.'}</p></div> : <p className="notice-box">Unseen passages are kept separate from practice. Once opened, a passage stays marked as seen, including after restart. These checks do not train the exercise policy.</p>}
+          {active.length > 0 && <p className="notice-box">You have {active.length} unfinished session{active.length === 1 ? '' : 's'} in this language. <button className="text-button" onClick={() => setView('progress')}>Resume from Progress</button></p>}
+          <div className="reading-layout"><section className="passage-list" aria-label="Choose a passage">{visible.map(p => <article className="passage-choice" key={p.id}><span className="mini-book"><Icon name="book" /></span><div><h2 lang={language}>{p.title}</h2><p>{p.word_count} words / {language === 'en' ? 'English' : 'Greek'}</p></div><button className="secondary-button" disabled={opening || loading} onClick={() => openPassage(p.id)}>Read</button></article>)}{!loading && !error && !visible.length && <p className="notice-box">No unseen passages remain in this language. Resume an unfinished check from Progress, or return to practice.</p>}</section><aside className="reading-aside"><section className="start-card"><div className="illustration-area"><BookIllustration /></div><div className="start-content"><h2>Read. Review. Practise.</h2><p>Choose a passage to begin.<br />Recording is optional.</p></div></section><p className="feature-note">Drafts, recordings, and results are saved locally. Manage them in Progress.</p></aside></div>
         </>}
+        {view === 'progress' && <section className="flow-card"><h2>Continue a session</h2>{!active.length && <p className="muted">No unfinished sessions.</p>}<ul className="result-list">{active.map(row => <li key={row.id}><strong>{row.title || row.passage_id}</strong><span>{row.split === 'evaluation' ? 'Unseen check' : policyNames[row.mode]} / {row.has_audio ? 'Recording saved' : 'No saved recording'}</span><div className="button-row"><button className="primary-button" disabled={opening} onClick={() => resume(row.id)}>Resume</button><button className="text-button" onClick={() => setRemove(row)}>Delete session</button></div></li>)}</ul>
+          {['practice', 'evaluation'].map(group => <div key={group}><h2>{group === 'practice' ? 'Practice history' : 'Unseen checks'}</h2>{!finished.some(row => row.split === group) && <p className="muted">No completed sessions yet.</p>}<ul className="result-list">{finished.filter(row => row.split === group).map(row => <li key={row.id}><strong lang={language}>{row.title || row.passage_id}</strong><span>Exercise: {row.result.exercise_correct ? 'correct' : 'reviewed'} / {row.result.suggestions_kept === null ? 'self-review' : `${row.result.suggestions_kept} suggestions kept`}</span><small>{new Date(row.updated_at).toLocaleString()} / {row.decision?.policy} / {row.result.source}{row.result.word_difference_rate !== null ? ` / text difference rate ${(row.result.word_difference_rate * 100).toFixed(1)}%` : ''}</small><div className="button-row"><button className="secondary-button" disabled={opening} onClick={() => resume(row.id)}>View session</button><button className="text-button" onClick={() => setRemove(row)}>Delete session</button></div></li>)}</ul></div>)}<p className="small-note">Text differences can come from recognition errors. These are not pronunciation scores. Passages are not calibrated for difficulty, so differences across sessions do not by themselves establish improvement.</p>
+          {remove && <div className="error-message" role="alert"><p>Delete this session’s transcript, recording, and result? This cannot be undone in the app. Existing backups may still contain it. Evaluation passages remain marked as seen.</p><div className="button-row"><button className="secondary-button" disabled={opening} onClick={() => setRemove(null)}>Keep session</button><button className="secondary-button" disabled={opening} onClick={deleteSaved}>Delete permanently</button></div></div>}
+        </section>}
+        {view === 'compare' && <section className="flow-card"><h2>Randomized practice comparison</h2><p className="muted">Choose “Compare approaches” when starting practice to contribute an outcome. Directly selected fixed or adaptive sessions are excluded from this comparison.</p><div className="report-table"><table><thead><tr><th>Approach</th><th>Assigned</th><th>Answered</th><th>Completed</th><th>Correct answers</th><th>95% interval</th></tr></thead><tbody>{report?.arms.map(arm => <tr key={arm.policy}><th>{policyNames[arm.policy]}</th><td>{arm.assigned}</td><td>{arm.answered}</td><td>{arm.completed}</td><td>{arm.success_rate === null ? 'No data' : `${(arm.success_rate * 100).toFixed(1)}%`}</td><td>{arm.wilson_95 ? arm.wilson_95.map(value => `${(value * 100).toFixed(0)}%`).join(' to ') : 'No data'}</td></tr>)}</tbody></table></div><p className="small-note">{report?.notice}</p><p className="notice-box">Correct exercise answers are a useful check, but they do not prove better reading. Adaptive selection may favour easier exercises. No winner is declared.</p></section>}
+        {view === 'setup' && <section className="setup-card"><div className="connection-row"><span>Backend</span><strong>{health ? 'Connected' : 'Unavailable'}</strong></div><div className="connection-row"><span>Local speech model</span><strong>{health?.speech?.ready ? `${health.speech.model?.split('/').pop()} / CPU` : 'Not ready'}</strong></div><button className="secondary-button" disabled={loading} onClick={() => setAttempt(value => value + 1)}>Check connection</button><div className="setup-note"><h2>Local data</h2><p>One learner profile on this computer. Drafts and recordings are saved in SQLite. Use Progress to resume or delete a session.</p><p>Create a consistent backup from the project terminal:</p><code>.\.venv\Scripts\python.exe backend\backup.py</code><h2>Speech benchmark</h2>{measured ? <><p className="small-note">Measured model: {benchmark.model}. The report describes this model, which may differ from an environment override.</p><p>{measured.samples} FLEURS {benchmark.partition === 'holdout' ? 'held-out' : 'test'} clips / {language === 'en' ? 'English' : 'Greek'} / CPU INT8.</p><dl className="summary-grid"><div><dt>Word error rate</dt><dd>{(measured.word_error_rate * 100).toFixed(1)}%</dd></div><div><dt>Successful warm median</dt><dd>{measured.warm_latency_p50_seconds == null ? 'No success' : `${measured.warm_latency_p50_seconds}s`}</dd></div><div><dt>Successful warm p95</dt><dd>{measured.warm_latency_p95_seconds == null ? 'No success' : `${measured.warm_latency_p95_seconds}s`}</dd></div></dl><p>{measured.failed_warm_runs} failed attempts out of {measured.warm_runs ?? measured.samples * 2} warm runs. Rejected clips remain in the accuracy result; successful runs alone determine the latency figures.</p><p className="small-note">{benchmark.limitations}</p></> : <p className="muted">No speech benchmark report yet. Run the benchmark from the project terminal.</p>}</div></section>}
       </>}</main><footer className="page-footer"><span>readloops</span><span>English & Greek</span></footer></div>
   </div>
 }

@@ -1,6 +1,6 @@
 // Every request stays on this origin. Vite forwards /api to local FastAPI.
 export async function api(path, options = {}) {
-  const { timeoutMs = 15000, signal, ...request } = options
+  const { timeoutMs = 15000, signal, raw = false, ...request } = options
   const controller = new AbortController()
   const abort = () => controller.abort()
   if (signal?.aborted) controller.abort()
@@ -8,6 +8,7 @@ export async function api(path, options = {}) {
   const timer = setTimeout(abort, timeoutMs)
   try {
     const response = await fetch(`/api${path}`, { ...request, signal: controller.signal })
+    if (response.ok && raw) return await response.blob()
     const data = await response.json().catch(() => null)
     if (!response.ok) {
       const detail = typeof data?.detail === 'string' ? data.detail : 'The request could not be completed. Check your input and try again.'

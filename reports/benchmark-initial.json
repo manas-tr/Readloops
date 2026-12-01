@@ -1,0 +1,319 @@
+{
+  "created_at": "2026-12-01T08:53:56.438824+00:00",
+  "dataset": "google/fleurs",
+  "dataset_revision": "168de341b3db6859a9bac1c50a2ef5e3b47647e0",
+  "license": "CC-BY-4.0",
+  "attribution": "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, Google, 2022; https://huggingface.co/datasets/google/fleurs",
+  "sampling": "First five rows of the first test shard per language, selected before inference",
+  "model": "Systran/faster-whisper-base",
+  "model_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "device": "cpu",
+  "compute_type": "int8",
+  "cpu_threads": 4,
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_cpus": 12,
+    "ram_gib": 15.68
+  },
+  "protocol": "One model-cold run per language on its first clip, then two warm repetitions per clip. Latency summaries use successful runs only; failed runs are counted separately and retained in accuracy. Timing includes decode and inference, excludes HTTP/browser capture and scoring. WER/CER use the first warm run; failures count as all reference words deleted. Corpus text uses the app normalization. 20 ms process RSS sampling is approximate. No model tuning uses these test clips.",
+  "languages": [
+    {
+      "language": "en",
+      "samples": 5,
+      "audio_seconds": 40.86,
+      "word_error_rate": 0.6407766990291263,
+      "character_error_rate": 0.6426056338028169,
+      "failed_warm_runs": 6,
+      "cold_model_latency_seconds": 1.464,
+      "cold_error": null,
+      "warm_latency_p50_seconds": 0.835,
+      "warm_latency_p95_seconds": 0.845,
+      "warm_real_time_factor_p50": 0.087,
+      "peak_process_rss_mib": 322.0,
+      "suggestions_on_reference_speech_per_100_words": 64.08,
+      "feedback_metric_note": "Recognition-induced word suggestions on reference speech, not precision/recall for actual reader mistakes; those need consented human annotation.",
+      "clips": [
+        {
+          "id": "en_us-test-0",
+          "audio_sha256": "33aca50159ec2e3cbcc894eb26faa916d6badb1b49fb75994973561540a7f012",
+          "audio_seconds": 10.560000000000008,
+          "word_errors": 1,
+          "reference_words": 19,
+          "character_errors": 1,
+          "reference_characters": 99,
+          "counts": {
+            "changed": 1,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 years.",
+              "failure": null,
+              "latency_seconds": 0.8321
+            },
+            {
+              "text": "However, due to the slow communication channels, styles in the west could lag behind by 25 to 30 years.",
+              "failure": null,
+              "latency_seconds": 0.8183
+            }
+          ]
+        },
+        {
+          "id": "en_us-test-1",
+          "audio_sha256": "7603cae3294309ef70d234180cefccc3b13865ee525262228a636069b9b62841",
+          "audio_seconds": 8.760000000000005,
+          "word_errors": 2,
+          "reference_words": 21,
+          "character_errors": 3,
+          "reference_characters": 108,
+          "counts": {
+            "changed": 2,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "All nouns alongside the world say for you always begin with a capital letter even in the middle of a sentence.",
+              "failure": null,
+              "latency_seconds": 0.8459
+            },
+            {
+              "text": "All nouns alongside the world say for you always begin with a capital letter even in the middle of a sentence.",
+              "failure": null,
+              "latency_seconds": 0.8383
+            }
+          ]
+        },
+        {
+          "id": "en_us-test-2",
+          "audio_sha256": "260bdd1a15e1d35bcc5d91667516ca3bc659285e10f94872182715bcd7880398",
+          "audio_seconds": 11.460000000000008,
+          "word_errors": 33,
+          "reference_words": 33,
+          "character_errors": 186,
+          "reference_characters": 186,
+          "counts": {
+            "skipped": 33,
+            "changed": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0128
+            },
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0123
+            }
+          ]
+        },
+        {
+          "id": "en_us-test-3",
+          "audio_sha256": "b174be7730f0aab6a26762130b66f2125392b50550645727bd057d8479fb6219",
+          "audio_seconds": 5.760000000000004,
+          "word_errors": 15,
+          "reference_words": 15,
+          "character_errors": 89,
+          "reference_characters": 89,
+          "counts": {
+            "skipped": 15,
+            "changed": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0039
+            },
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0055
+            }
+          ]
+        },
+        {
+          "id": "en_us-test-4",
+          "audio_sha256": "bfa2f3fb72a05cbcb7c0000a460435f2d0eedca7c5cc90f01aacc89127df7f63",
+          "audio_seconds": 4.320000000000003,
+          "word_errors": 15,
+          "reference_words": 15,
+          "character_errors": 86,
+          "reference_characters": 86,
+          "counts": {
+            "skipped": 15,
+            "changed": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0047
+            },
+            {
+              "text": "",
+              "failure": "No clear audio was found. Check the microphone and try again.",
+              "latency_seconds": 0.0055
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "language": "el",
+      "samples": 5,
+      "audio_seconds": 51.9,
+      "word_error_rate": 0.5528455284552846,
+      "character_error_rate": 0.1734820322180917,
+      "failed_warm_runs": 0,
+      "cold_model_latency_seconds": 1.718,
+      "cold_error": null,
+      "warm_latency_p50_seconds": 1.239,
+      "warm_latency_p95_seconds": 1.859,
+      "warm_real_time_factor_p50": 0.136,
+      "peak_process_rss_mib": 349.2,
+      "suggestions_on_reference_speech_per_100_words": 55.28,
+      "feedback_metric_note": "Recognition-induced word suggestions on reference speech, not precision/recall for actual reader mistakes; those need consented human annotation.",
+      "clips": [
+        {
+          "id": "el_gr-test-0",
+          "audio_sha256": "f677e6129f88fe517510aaa63fb84c9c5ccba0c6eae4d97fb9451c91e077dcd4",
+          "audio_seconds": 11.040000000000008,
+          "word_errors": 13,
+          "reference_words": 20,
+          "character_errors": 30,
+          "reference_characters": 142,
+          "counts": {
+            "changed": 11,
+            "skipped": 1,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "Υδέκατε καταγείδα της εποχής των ατλαλικών τηφώνων που απέκτησε όνομα η υποτροπική καταγείδα τζέρει σχηματίστη και σημανάσεων ατλαλικών και ανό.",
+              "failure": null,
+              "latency_seconds": 1.2565
+            },
+            {
+              "text": "Υδέκατε καταγείδα της εποχής των ατλαλικών τηφώνων που απέκτησε όνομα η υποτροπική καταγείδα τζέρει σχηματίστη και σημανάσεων ατλαλικών και ανό.",
+              "failure": null,
+              "latency_seconds": 1.2211
+            }
+          ]
+        },
+        {
+          "id": "el_gr-test-1",
+          "audio_sha256": "b5ba9368e8034b6b9152ad9422938f8de4694ec2ac7e39fe6baa2fcd2ceb9bd8",
+          "audio_seconds": 12.78000000000001,
+          "word_errors": 16,
+          "reference_words": 33,
+          "character_errors": 33,
+          "reference_characters": 227,
+          "counts": {
+            "changed": 15,
+            "skipped": 1,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Ποιο παραδοσιακές εγκλησίες σιχνά πραγματοπίνουν την ακολουθή της Ανάστασης το βράδει τους αβάτου μέσα στο Σαββατοκυριακό του Πάσκα με το κρυσιασμα να ξεσπάσαι αιωρτιασμούς ακριβώς τα μεσάνιχτα εμνώδες την Ανάσταση του Χριστού.",
+              "failure": null,
+              "latency_seconds": 1.8158
+            },
+            {
+              "text": "Ποιο παραδοσιακές εγκλησίες σιχνά πραγματοπίνουν την ακολουθή της Ανάστασης το βράδει τους αβάτου μέσα στο Σαββατοκυριακό του Πάσκα με το κρυσιασμα να ξεσπάσαι αιωρτιασμούς ακριβώς τα μεσάνιχτα εμνώδες την Ανάσταση του Χριστού.",
+              "failure": null,
+              "latency_seconds": 1.8942
+            }
+          ]
+        },
+        {
+          "id": "el_gr-test-2",
+          "audio_sha256": "3ace160c9d22cb606316db6afeedcab10a5f15549c65739f69b72e5b8d96acba",
+          "audio_seconds": 7.440000000000006,
+          "word_errors": 12,
+          "reference_words": 21,
+          "character_errors": 18,
+          "reference_characters": 119,
+          "counts": {
+            "changed": 9,
+            "skipped": 2,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "Κάποιοι άτομα έχουν μίες τα θερούς πυρίνες και αυτό το αδηγεί στη διάσπαση, αν τους ασκεθεί μικρή ακόμη καθόλου πίες.",
+              "failure": null,
+              "latency_seconds": 1.0347
+            },
+            {
+              "text": "Κάποιοι άτομα έχουν μίες τα θερούς πυρίνες και αυτό το αδηγεί στη διάσπαση, αν τους ασκεθεί μικρή ακόμη καθόλου πίες.",
+              "failure": null,
+              "latency_seconds": 1.0207
+            }
+          ]
+        },
+        {
+          "id": "el_gr-test-3",
+          "audio_sha256": "db35bc0158499f89805b3d6159de8dba07da5a7c5e387d2d9e0e0d0db99f3778",
+          "audio_seconds": 8.160000000000005,
+          "word_errors": 11,
+          "reference_words": 20,
+          "character_errors": 28,
+          "reference_characters": 134,
+          "counts": {
+            "changed": 7,
+            "skipped": 4,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Παρόλα αυτά λαμβάνετε συμβουλές εψαρχές, υπακούτε σε όλες σημάσες και δίνετε μεγάλη προσοκή συμπροϊδοποιής σας φαλίες.",
+              "failure": null,
+              "latency_seconds": 1.1388
+            },
+            {
+              "text": "Παρόλα αυτά λαμβάνετε συμβουλές εψαρχές, υπακούτε σε όλες σημάσες και δίνετε μεγάλη προσοκή συμπροϊδοποιής σας φαλίες.",
+              "failure": null,
+              "latency_seconds": 1.1022
+            }
+          ]
+        },
+        {
+          "id": "el_gr-test-4",
+          "audio_sha256": "c1405563d389077e865f0a5edfdf39afd80d1ddc52b41c94b99ee1cea2d02bcd",
+          "audio_seconds": 12.48000000000001,
+          "word_errors": 16,
+          "reference_words": 29,
+          "character_errors": 31,
+          "reference_characters": 185,
+          "counts": {
+            "changed": 12,
+            "skipped": 3,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "δηηκούταν από την κυβέρνηχη του Βησή, αυτή από τελούνταν από γάλλους που γασινάψει ρίλη με τους γερμανό του 1940 και συνεργάλλονταν με τους βολείς αντιναμάχονται έναντίον τους.",
+              "failure": null,
+              "latency_seconds": 1.2676
+            },
+            {
+              "text": "δηηκούταν από την κυβέρνηχη του Βησή, αυτή από τελούνταν από γάλλους που γασινάψει ρίλη με τους γερμανό του 1940 και συνεργάλλονταν με τους βολείς αντιναμάχονται έναντίον τους.",
+              "failure": null,
+              "latency_seconds": 1.2928
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "limitations": "Only five public read-speech clips per language. These are not adult learner recordings and do not establish tutor accuracy or improvement. WER is recognition error, not pronunciation error. Greek accents are preserved. No model adaptation or selection was performed using these results."
+}

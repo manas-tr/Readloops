@@ -9,3 +9,4 @@ import './session.css'
 createRoot(document.getElementById('root')).render(
   <React.StrictMode><App /></React.StrictMode>,
 )
+import './persistence.css'

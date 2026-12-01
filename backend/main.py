@@ -1,5 +1,9 @@
 """Local reading sessions, language-specific comparison, and private audio inference."""
 from typing import Literal
+from sessions import router
+from database import engine
+from sqlalchemy.exc import SQLAlchemyError
+from fastapi.responses import JSONResponse
 from fastapi import FastAPI, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from pydantic import BaseModel, Field
@@ -7,12 +11,19 @@ from content import BY_ID, PASSAGES, public_passage
 from scoring import align, tokenize
 from speech import MAX_BYTES, SpeechError, model_status, transcribe
 
-app = FastAPI(title="ReadLoops", version="0.4.0")
+app = FastAPI(title="ReadLoops", version="0.9.0")
+app.include_router(router)
+
+
+@app.exception_handler(SQLAlchemyError)
+async def database_error(request, exc):
+    return JSONResponse(status_code=503, content={"detail": "The local database is unavailable or busy. Your browser draft is retained. Retry shortly; do not delete the database."})
 Language = Literal["en", "el"]
 
 
 @app.get("/api/health")
 def health():
+    engine()
     return {"status": "ok", "service": "readloops", "version": app.version, "speech": model_status()}
 
 
@@ -35,10 +46,14 @@ def read_passage(passage_id: str):
 class ComparisonRequest(BaseModel):
     passage_id: str
     transcript: str = Field(min_length=1, max_length=6000)
+    source: Literal['manual', 'speech', 'speech-edited'] = 'manual'
+    transcript_reviewed: bool = False
 
 
 @app.post("/api/compare")
 def compare(body: ComparisonRequest):
+    if body.source.startswith('speech') and not body.transcript_reviewed:
+        raise HTTPException(422, 'Check the transcript against your recording before comparing words.')
     passage = get_passage(body.passage_id)
     try:
         return align(passage["text"], body.transcript, passage["language"])

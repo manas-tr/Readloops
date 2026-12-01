@@ -1,0 +1,528 @@
+{
+  "created_at": "2026-12-01T09:16:22.597894+00:00",
+  "dataset": "google/fleurs",
+  "dataset_revision": "168de341b3db6859a9bac1c50a2ef5e3b47647e0",
+  "license": "CC-BY-4.0",
+  "attribution": "FLEURS: Few-shot Learning Evaluation of Universal Representations of Speech, Google, 2022; https://huggingface.co/datasets/google/fleurs",
+  "sampling": "First eligible unique sentence IDs in parquet row order. Exclude all previously inspected sentence IDs across both languages; take 10 development clips per language, then 25 final holdout clips per language. No outcome-based filtering.",
+  "model": "Systran/faster-whisper-base",
+  "model_revision": "ebe41f70d5b6dfa9166e2c581c45c9c0cfc57b66",
+  "device": "cpu",
+  "compute_type": "int8",
+  "cpu_threads": 4,
+  "hardware": {
+    "processor": "Intel64 Family 6 Model 154 Stepping 4, GenuineIntel",
+    "os": "Windows-10-10.0.26200-SP0",
+    "logical_cpus": 12,
+    "ram_gib": 15.68
+  },
+  "protocol": "One model-cold run per language, then 1 warm run(s) per clip. Accuracy uses the first warm run; failures count as all reference words deleted. Successful-run latency includes decoding and inference, excludes HTTP and browser. Greek accents and English contractions remain significant. No reference prompting. Process RSS sampled every 20 ms.",
+  "languages": [
+    {
+      "language": "en",
+      "samples": 10,
+      "audio_seconds": 94.12,
+      "word_error_rate": 0.0990990990990991,
+      "character_error_rate": 0.044649730561970746,
+      "failed_warm_runs": 0,
+      "cold_model_latency_seconds": 1.718,
+      "cold_error": null,
+      "warm_latency_p50_seconds": 0.895,
+      "warm_latency_p95_seconds": 1.07,
+      "warm_real_time_factor_p50": 0.092,
+      "peak_process_rss_mib": 329.4,
+      "suggestions_on_reference_speech_per_100_words": 9.91,
+      "feedback_metric_note": "Recognition-induced word suggestions on reference speech, not precision/recall for actual reader mistakes; those need consented human annotation.",
+      "clips": [
+        {
+          "id": "development-en-5",
+          "dataset_id": 1938,
+          "reference": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+          "audio_sha256": "3802ffc3e69c66e0d2e66652015bff0c6b1b8498bfb8670623eb4e34bc9e008d",
+          "audio_seconds": 11.420000000000009,
+          "word_errors": 0,
+          "reference_words": 20,
+          "character_errors": 0,
+          "reference_characters": 141,
+          "counts": {
+            "changed": 0,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "The hospital has followed protocol for infection control, including separating the patient from others to prevent possible infection of others.",
+              "failure": null,
+              "latency_seconds": 0.8809
+            }
+          ]
+        },
+        {
+          "id": "development-en-6",
+          "dataset_id": 1876,
+          "reference": "The Northern Marianas emergency management office said that there were no damages reported in the nation.",
+          "audio_sha256": "6b3081a29a5bb6fc6434e8525690edc26b23844841e119c916183f4ba1863372",
+          "audio_seconds": 10.800000000000008,
+          "word_errors": 1,
+          "reference_words": 16,
+          "character_errors": 1,
+          "reference_characters": 104,
+          "counts": {
+            "changed": 1,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "The Northern Mariana's Emergency Management Office said that there were no damages reported in the nation.",
+              "failure": null,
+              "latency_seconds": 0.9571
+            }
+          ]
+        },
+        {
+          "id": "development-en-7",
+          "dataset_id": 1914,
+          "reference": "Twentieth century research has shown that there are two pools of genetic variation: hidden and expressed.",
+          "audio_sha256": "14c9f40d7087ed487823917a9bc1838a037d78d315a694f7ace632651c612a61",
+          "audio_seconds": 6.960000000000005,
+          "word_errors": 1,
+          "reference_words": 16,
+          "character_errors": 7,
+          "reference_characters": 103,
+          "counts": {
+            "changed": 1,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "20th century research has shown that there are two pools of genetic variation hidden and expressed.",
+              "failure": null,
+              "latency_seconds": 0.8403
+            }
+          ]
+        },
+        {
+          "id": "development-en-8",
+          "dataset_id": 1846,
+          "reference": "The aspect ratio of this format (dividing by twelve to obtain the simplest whole-number ratio) is therefore said to be 3:2.",
+          "audio_sha256": "8152d901627ad1bb88fee68b1f3adb706e33d2292bca02ef4d92465e2db4c84f",
+          "audio_seconds": 11.040000000000008,
+          "word_errors": 4,
+          "reference_words": 23,
+          "character_errors": 16,
+          "reference_characters": 120,
+          "counts": {
+            "changed": 3,
+            "skipped": 0,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "The aspect ratio of this format, dividing by 12 to obtain the simplest whole number ratio, is therefore said to be free to two.",
+              "failure": null,
+              "latency_seconds": 0.8558
+            }
+          ]
+        },
+        {
+          "id": "development-en-9",
+          "dataset_id": 1806,
+          "reference": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses, easier to reach than those built in modern times.",
+          "audio_sha256": "9514bffb9e0bd3397f2cf90041eff51b87e68293335f7ff904515a19f8d416e3",
+          "audio_seconds": 9.900000000000007,
+          "word_errors": 0,
+          "reference_words": 33,
+          "character_errors": 0,
+          "reference_characters": 173,
+          "counts": {
+            "changed": 0,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "As light pollution in their heyday was not the kind of problem it is today, they are usually located in cities or at campuses Easier to reach than those built in modern times",
+              "failure": null,
+              "latency_seconds": 0.9212
+            }
+          ]
+        },
+        {
+          "id": "development-en-10",
+          "dataset_id": 1776,
+          "reference": "Through the night between 150 and 200 copies were made, now known as \"Dunlap broadsides\".",
+          "audio_sha256": "0471eb4c8306e143524c09a45c2b4137204ac2a19fc7ed896ed8391ac864347c",
+          "audio_seconds": 4.800000000000003,
+          "word_errors": 3,
+          "reference_words": 15,
+          "character_errors": 11,
+          "reference_characters": 85,
+          "counts": {
+            "changed": 2,
+            "skipped": 0,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "for the night between 150 and 200 copies were made now known as the lab broadsides.",
+              "failure": null,
+              "latency_seconds": 0.789
+            }
+          ]
+        },
+        {
+          "id": "development-en-11",
+          "dataset_id": 1729,
+          "reference": "For example, each year students from Bennet School in North Carolina design a website about their trip to the State Capital, each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+          "audio_sha256": "76e349546fc73bf40326c0ac33d62b87ffe7b5455afd825f431494e2f7690a8c",
+          "audio_seconds": 11.280000000000008,
+          "word_errors": 6,
+          "reference_words": 38,
+          "character_errors": 10,
+          "reference_characters": 216,
+          "counts": {
+            "changed": 4,
+            "skipped": 0,
+            "added": 2
+          },
+          "runs": [
+            {
+              "text": "For example, each of your students from Bennett School in North Carolina to sign a website about their trips to the state capital. Each year the website gets remodeled, but old versions are kept online to serve as a scrapbook.",
+              "failure": null,
+              "latency_seconds": 1.0362
+            }
+          ]
+        },
+        {
+          "id": "development-en-12",
+          "dataset_id": 1855,
+          "reference": "Lion prides act much like packs of wolves or dogs, animals surprisingly similar to lions (but not other big cats) in behavior, and also very deadly to their prey.",
+          "audio_sha256": "cd878b528dca67fdf3754d07a5d43c64dc3577e2105966ba529267d35dc5968b",
+          "audio_seconds": 10.920000000000007,
+          "word_errors": 2,
+          "reference_words": 29,
+          "character_errors": 3,
+          "reference_characters": 157,
+          "counts": {
+            "changed": 2,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Lion prize acts much like packs of wolves or dogs animals surprisingly similar to lions but not other big cats in behavior and also very deadly to their prey.",
+              "failure": null,
+              "latency_seconds": 0.9083
+            }
+          ]
+        },
+        {
+          "id": "development-en-13",
+          "dataset_id": 1919,
+          "reference": "The city is also the base to climb the Nyiragongo volcano along with some of the cheapest Mountain Gorilla tracking in Africa.",
+          "audio_sha256": "f93693f080704373d85c2761a4fe12c2a2a4a6ea721576c5c3bf4226dfefa44c",
+          "audio_seconds": 11.280000000000008,
+          "word_errors": 5,
+          "reference_words": 22,
+          "character_errors": 10,
+          "reference_characters": 125,
+          "counts": {
+            "changed": 4,
+            "skipped": 0,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "The city is also the base to claim that Nairai Gongo volcano, along with some of the cheapest mountain gorilla trafficking in Africa.",
+              "failure": null,
+              "latency_seconds": 1.098
+            }
+          ]
+        },
+        {
+          "id": "development-en-14",
+          "dataset_id": 1802,
+          "reference": "The Internet combines elements of both mass and interpersonal communication.",
+          "audio_sha256": "80c74220cd80f918367c517e5ddff1ea9b2d366b7711b83a276a828564cfcc49",
+          "audio_seconds": 5.720000000000004,
+          "word_errors": 0,
+          "reference_words": 10,
+          "character_errors": 0,
+          "reference_characters": 75,
+          "counts": {
+            "changed": 0,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "The internet combines elements of both mass and interpersonal communication.",
+              "failure": null,
+              "latency_seconds": 0.7603
+            }
+          ]
+        }
+      ],
+      "warm_runs": 10,
+      "warm_real_time_factor_p95": 0.15
+    },
+    {
+      "language": "el",
+      "samples": 10,
+      "audio_seconds": 107.82,
+      "word_error_rate": 0.5609756097560976,
+      "character_error_rate": 0.30267449445531636,
+      "failed_warm_runs": 0,
+      "cold_model_latency_seconds": 2.101,
+      "cold_error": null,
+      "warm_latency_p50_seconds": 1.422,
+      "warm_latency_p95_seconds": 2.892,
+      "warm_real_time_factor_p50": 0.142,
+      "peak_process_rss_mib": 347.9,
+      "suggestions_on_reference_speech_per_100_words": 56.1,
+      "feedback_metric_note": "Recognition-induced word suggestions on reference speech, not precision/recall for actual reader mistakes; those need consented human annotation.",
+      "clips": [
+        {
+          "id": "development-el-5",
+          "dataset_id": 1832,
+          "reference": "Στα δημοφιλή αθλήματα συγκαταλέγονται το ποδόσφαιρο, το μπάσκετ, το βόλεϊ, το πόλο, η ξιφασκία, το ράγκμπι, η ποδηλασία, το χόκεϊ σε πάγο, το χόκεϊ με πατίνια και οι αγώνες αυτοκινήτου Φόρμουλα 1.",
+          "audio_sha256": "1f20a25ff7aca9cf72a965c2c330d086684ca8dc6252620b0def8fa27e1182d8",
+          "audio_seconds": 11.880000000000008,
+          "word_errors": 20,
+          "reference_words": 32,
+          "character_errors": 39,
+          "reference_characters": 187,
+          "counts": {
+            "changed": 17,
+            "skipped": 3,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Στα δημοφυλία θλήματα συγκαταλέγονται το ποδόσφερο, το μπάθηκε, το βόλι, το πόλο, ηξυφασκία, το ράκμι, υποδυλασία, το χόκι, σε πάγω, το χόκι, μεμπατίνια και αγόρες, αυτοκίνητο, φόρου μου λαίνα.",
+              "failure": null,
+              "latency_seconds": 1.6374
+            }
+          ]
+        },
+        {
+          "id": "development-el-6",
+          "dataset_id": 1756,
+          "reference": "Ο πρόεδρος των Ηνωμένων πολιτειών Donald Trump σε δήλωση που διατυπώθηκε από την εκπρόσωπο Τύπου αργά την Κυριακή, ανακοίνωσε ότι τα στρατεύματα των ΗΠΑ θα αποχωρήσουν από τη Συρία.",
+          "audio_sha256": "a07821e1db8d63a00160fab056918746a18f768985b4eb8ee42b9e3e3e0a944a",
+          "audio_seconds": 11.940000000000008,
+          "word_errors": 13,
+          "reference_words": 29,
+          "character_errors": 29,
+          "reference_characters": 179,
+          "counts": {
+            "changed": 11,
+            "skipped": 1,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "Ο πρόεγρος των νηνωμέων πολιτιών Donald Trump, σε δύλο σου που διατυπώθηκε από την εκπρόσωπο τίπο αργά την κυριακή, ανακίνω στο τρατερμα των ίπα, θα αποχωρήσω από τη σύρια.",
+              "failure": null,
+              "latency_seconds": 1.3107
+            }
+          ]
+        },
+        {
+          "id": "development-el-7",
+          "dataset_id": 1886,
+          "reference": "Οι αρχαίοι πολιτισμοί και φυλές αρχίζουν να τα κρατάνε για εύκολη πρόσβαση στο γάλα, το μαλλί, το κρέας και το δέρμα.",
+          "audio_sha256": "c426eef5740d24bf99d4369983fd5fa3e64f9ba4fd344c04499d13fff429a60f",
+          "audio_seconds": 7.980000000000006,
+          "word_errors": 15,
+          "reference_words": 21,
+          "character_errors": 34,
+          "reference_characters": 114,
+          "counts": {
+            "changed": 10,
+            "skipped": 5,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Η αρχαία πολιτείς δημοίτε φιλές αρχίζουν ένα τακρατάνι για εύκολη πρόσβεστο, βαβάτα, μάλλητο, κρέας, το δέρμα.",
+              "failure": null,
+              "latency_seconds": 1.1618
+            }
+          ]
+        },
+        {
+          "id": "development-el-8",
+          "dataset_id": 1910,
+          "reference": "Οι κάτοικοι του Παρισιού φημίζονται για τον εγωκεντρισμό, την αγένεια και την αλαζονεία τους.",
+          "audio_sha256": "f0309e9186a956be76e893e77dbbb52e2f9108b95ca1577809bcdb48861a2c25",
+          "audio_seconds": 7.260000000000005,
+          "word_errors": 7,
+          "reference_words": 14,
+          "character_errors": 16,
+          "reference_characters": 91,
+          "counts": {
+            "changed": 7,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Η κάτικη του παρυσίου φυμίζονται για τον εγωκαιδρισμό, την Αγέμεια και την Αλαζονέ τους.",
+              "failure": null,
+              "latency_seconds": 0.9615
+            }
+          ]
+        },
+        {
+          "id": "development-el-9",
+          "dataset_id": 1939,
+          "reference": "Επίσης, μετά την Επανάσταση τα επαγγέλματα ήταν προσβάσιμα σε όλους τους άνδρες αιτούντες εργασία, δίνοντας τη δυνατότητα στους πιο φιλόδοξους και πετυχημένους να πετύχουν.",
+          "audio_sha256": "5e8ff025101c93a9ecd1cf7aa403c57c8ec44fae5f2ef1b7607da9256e133696",
+          "audio_seconds": 10.800000000000008,
+          "word_errors": 5,
+          "reference_words": 24,
+          "character_errors": 12,
+          "reference_characters": 169,
+          "counts": {
+            "changed": 3,
+            "skipped": 1,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "Επίσης, μετά την επανάσταση τεπαγελίματα ήταν προσβάσιμα σε όλους τους άνδρες ετούν τη σεριασία, δίνοντας τη δυνατότητα στους πιο φιλόδοξους και πετυχημένους να πετύχουν.",
+              "failure": null,
+              "latency_seconds": 1.3016
+            }
+          ]
+        },
+        {
+          "id": "development-el-10",
+          "dataset_id": 1869,
+          "reference": "Οι μακριές σιαγόνες του διέθεταν πάνω από 70 δόντια αιχμηρά σαν ξυράφι σε συνδυασμό με μια επιπλέον σειρά δοντιών στην κορυφή του στόματός του, που υποδεικνύει ότι δεν υπάρχει διέξοδος για οτιδήποτε περνούσε από τον δρόμο του.",
+          "audio_sha256": "bb04fb8fae5df9d721864d3f254ad9c52c701fd11542bf413cdff04afbef4fe2",
+          "audio_seconds": 13.32000000000001,
+          "word_errors": 21,
+          "reference_words": 37,
+          "character_errors": 54,
+          "reference_characters": 224,
+          "counts": {
+            "changed": 18,
+            "skipped": 2,
+            "added": 1
+          },
+          "runs": [
+            {
+              "text": "Η μακρή σχεαγόνες του διέθεταν πάνω από ευδομή τα δόδο διαχμήρας αξυράφησε συνδυαλμού μια πλέον σηράδο διόν στην κορυφή του στόματος του, που υποδικνεί ότι δεν υπάρχει διέξοδο για ότι δίποτε περνούσα από το δρόμο του.",
+              "failure": null,
+              "latency_seconds": 1.7995
+            }
+          ]
+        },
+        {
+          "id": "development-el-11",
+          "dataset_id": 1800,
+          "reference": "Η γέφυρα προγραμματίζεται ότι θα είναι πλήρως λειτουργική τον Σεπτέμβριο του 2017, όταν αναμένεται ότι θα έχουν ολοκληρωθεί τα βραζιλιάνικα σημεία τελωνειακού ελέγχου.",
+          "audio_sha256": "d7c731f4f428b712061c6235edd9e4e68631fa728c49ec057abf9bd7afe7ae2f",
+          "audio_seconds": 11.940000000000008,
+          "word_errors": 11,
+          "reference_words": 23,
+          "character_errors": 22,
+          "reference_characters": 165,
+          "counts": {
+            "changed": 10,
+            "skipped": 1,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Γέφερα προγραμματίζεται ότι θα είναι πλήρος λιδουργική των Σεπτέμπρου του 2017, όταν αναμμένεται ότι θα έχουν ο κλειροφίτα βραζιλάνικα σημεία τελονιακού ελέγχου.",
+              "failure": null,
+              "latency_seconds": 1.8626
+            }
+          ]
+        },
+        {
+          "id": "development-el-12",
+          "dataset_id": 1683,
+          "reference": "Ζουν αρκετοί και αρκετές που επιβίωσαν από εκεί και αρκετοί που δικοί τους άνθρωποι σκοτώθηκαν ή δούλεψαν και πέθανα εκεί, είτε Εβραίοι είτε όχι.",
+          "audio_sha256": "a7f72a55afd1807e0b4571f285c9706138cb06ebc779dcbc7a90605d4db7bedb",
+          "audio_seconds": 9.420000000000007,
+          "word_errors": 10,
+          "reference_words": 24,
+          "character_errors": 27,
+          "reference_characters": 143,
+          "counts": {
+            "changed": 7,
+            "skipped": 1,
+            "added": 2
+          },
+          "runs": [
+            {
+              "text": "ζουνάρκια τίκια αρκετές που επιβίσω να πω εκεί και αρκετή που δική τους άνθρωποι σκοτώθηκαν ή δούλεψαν και πέθανα να εκεί είτε βρέ, είτε όχι.",
+              "failure": null,
+              "latency_seconds": 1.5343
+            }
+          ]
+        },
+        {
+          "id": "development-el-14",
+          "dataset_id": 1759,
+          "reference": "Η 29χρονη γιατρός Malar Balasubramanian βρέθηκε νεκρή στο Blue Ash του Οχάιο, 15 μίλια από το Σινσινάτι, σε έναν δρόμο φορώντας μια κοντομάνικη μπλούζα και εσώρουχα και καθώς φαίνεται υπό την επήρεια φαρμάκων.",
+          "audio_sha256": "ba18cdefef7eb917d21846ee046d4a038082022d2ec878552cc824cbda0a5800",
+          "audio_seconds": 17.52000000000001,
+          "word_errors": 33,
+          "reference_words": 33,
+          "character_errors": 223,
+          "reference_characters": 206,
+          "counts": {
+            "changed": 32,
+            "skipped": 1,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "Υικοσιενά χρονιγιατρός, μάλλαρ, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλασου, μάλλα",
+              "failure": null,
+              "latency_seconds": 3.7343
+            }
+          ]
+        },
+        {
+          "id": "development-el-15",
+          "dataset_id": 1755,
+          "reference": "Εξερράγη βόμβα έξω από το γραφείο του γενικού κυβερνήτη.",
+          "audio_sha256": "ded32a737617469447d92418846622d66a5a690a5a8421fee605a00328be04f3",
+          "audio_seconds": 5.760000000000004,
+          "word_errors": 3,
+          "reference_words": 9,
+          "character_errors": 8,
+          "reference_characters": 55,
+          "counts": {
+            "changed": 3,
+            "skipped": 0,
+            "added": 0
+          },
+          "runs": [
+            {
+              "text": "εξαιράχι βόμβα έξα από το γραφιό του γενικού κυβερνήτη.",
+              "failure": null,
+              "latency_seconds": 1.1167
+            }
+          ]
+        }
+      ],
+      "warm_runs": 10,
+      "warm_real_time_factor_p95": 0.204
+    }
+  ],
+  "limitations": "Small public read-speech sample, not adult learner speech. Local development and holdout partitions of the official FLEURS test split are disjoint by sentence ID across both languages, excluding all previously inspected samples. Holdout is used only after model selection; no learner-error detection accuracy or learning benefit is established.",
+  "partition": "development",
+  "manifest_sha256": "ec5f06f5bba9c9bf2050065312cfdbc803103e294f10b4eebcbb41592bff0baf",
+  "pipeline": "reviewed-speech-v2",
+  "repetitions": 1,
+  "selection_rule": "Choose lowest pooled development WER among base, small, medium CPU INT8 with corrected audio processing. Require successful p95 real-time factor <= 2 and process RSS < 4096 MiB in each language. Tie goes to smaller model. Evaluate the selected model and original base pipeline once on the frozen holdout. Do not retune using holdout results."
+}

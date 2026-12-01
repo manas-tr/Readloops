@@ -1,0 +1,73 @@
+{
+  "kind": "Synthetic mechanics check only. Not evidence of learner benefit.",
+  "seed": 20261201,
+  "environment_probabilities": {
+    "self-review": [
+      0.75,
+      0.5,
+      0.4
+    ],
+    "few-suggestions": [
+      0.55,
+      0.8,
+      0.45
+    ],
+    "many-suggestions": [
+      0.35,
+      0.55,
+      0.85
+    ]
+  },
+  "actions_order": [
+    "comprehension",
+    "cloze",
+    "order"
+  ],
+  "note": "The environment intentionally has context-dependent best actions. Shared English/Greek environment assumptions are synthetic, not measured language differences. These events never enter the learner database.",
+  "results": [
+    {
+      "language": "en",
+      "policy": "fixed",
+      "episodes": 1500,
+      "synthetic_success_rate": 0.6933333333333334,
+      "actions": {
+        "comprehension": 500,
+        "cloze": 1000,
+        "order": 0
+      }
+    },
+    {
+      "language": "en",
+      "policy": "adaptive",
+      "episodes": 1500,
+      "synthetic_success_rate": 0.7586666666666667,
+      "actions": {
+        "comprehension": 490,
+        "cloze": 487,
+        "order": 523
+      }
+    },
+    {
+      "language": "el",
+      "policy": "fixed",
+      "episodes": 1500,
+      "synthetic_success_rate": 0.6933333333333334,
+      "actions": {
+        "comprehension": 500,
+        "cloze": 1000,
+        "order": 0
+      }
+    },
+    {
+      "language": "el",
+      "policy": "adaptive",
+      "episodes": 1500,
+      "synthetic_success_rate": 0.7586666666666667,
+      "actions": {
+        "comprehension": 490,
+        "cloze": 487,
+        "order": 523
+      }
+    }
+  ]
+}

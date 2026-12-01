@@ -1,0 +1,68 @@
+{
+  "created_at": "2026-12-01T09:33:28.197819+00:00",
+  "selected_profile": "small",
+  "manifest_sha256": "ec5f06f5bba9c9bf2050065312cfdbc803103e294f10b4eebcbb41592bff0baf",
+  "criterion": "Lowest pooled development WER, p95 RTF <= 2 and process RSS < 4096 MiB separately in both languages. Ties favour smaller models. No holdout results consumed.",
+  "candidates": [
+    {
+      "profile": "base",
+      "eligible": true,
+      "pooled_word_error_rate": 0.3418803418803419,
+      "languages": [
+        {
+          "language": "en",
+          "word_error_rate": 0.0990990990990991,
+          "warm_real_time_factor_p95": 0.15,
+          "peak_process_rss_mib": 329.4
+        },
+        {
+          "language": "el",
+          "word_error_rate": 0.5609756097560976,
+          "warm_real_time_factor_p95": 0.204,
+          "peak_process_rss_mib": 347.9
+        }
+      ],
+      "report_sha256": "0f3375e8d1eceaafedb1e6fb529f6da5d91f2ba125f1f34ed2273c0512d5bc6c"
+    },
+    {
+      "profile": "small",
+      "eligible": true,
+      "pooled_word_error_rate": 0.18803418803418803,
+      "languages": [
+        {
+          "language": "en",
+          "word_error_rate": 0.04054054054054054,
+          "warm_real_time_factor_p95": 0.761,
+          "peak_process_rss_mib": 668.5
+        },
+        {
+          "language": "el",
+          "word_error_rate": 0.32113821138211385,
+          "warm_real_time_factor_p95": 0.88,
+          "peak_process_rss_mib": 752.0
+        }
+      ],
+      "report_sha256": "d1b17a207104c7da83f053f4c2941271fa924bb0a56852ca7eb611fee5c25388"
+    },
+    {
+      "profile": "medium",
+      "eligible": false,
+      "pooled_word_error_rate": 0.12606837606837606,
+      "languages": [
+        {
+          "language": "en",
+          "word_error_rate": 0.04504504504504504,
+          "warm_real_time_factor_p95": 1.984,
+          "peak_process_rss_mib": 1744.5
+        },
+        {
+          "language": "el",
+          "word_error_rate": 0.1991869918699187,
+          "warm_real_time_factor_p95": 2.089,
+          "peak_process_rss_mib": 1778.3
+        }
+      ],
+      "report_sha256": "c084eb74ec7f579407b84bf8f96e96c8e25509b6fe60b6f28187443dd5fbc2d7"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+{
+  "created_at": "2026-12-01T09:50:31.279700+00:00",
+  "selected_profile": "medium",
+  "selection_sha256": "ba0e63be7d6ea94aa4f23ece1e3cb9f27d222155e11f1615036a087322e32cfc",
+  "original_report_sha256": "b8a6d0ef3879b9234206130e9f7ce2ab23088a4ba9004932b13dbc8d13eae2ce",
+  "updated_report_sha256": "deb81018a5f4a57352709fd0c6afe97736a2a2a92b2f3e62e4d1cf1ca098e0b6",
+  "languages": [
+    {
+      "language": "en",
+      "samples": 25,
+      "original_wer": 0.5154440154440154,
+      "updated_wer": 0.04633204633204633,
+      "wer_reduction_percentage_points": 46.9111969111969,
+      "paired_bootstrap_95_percentage_points": [
+        28.46,
+        66.07
+      ],
+      "original_failed_runs": 12,
+      "updated_failed_runs": 0,
+      "updated_latency_p50_seconds": 10.483,
+      "updated_latency_p95_seconds": 11.905,
+      "updated_peak_rss_mib": 1716.3
+    },
+    {
+      "language": "el",
+      "samples": 25,
+      "original_wer": 0.5684380032206119,
+      "updated_wer": 0.16908212560386474,
+      "wer_reduction_percentage_points": 39.93558776167472,
+      "paired_bootstrap_95_percentage_points": [
+        33.84,
+        46.43
+      ],
+      "original_failed_runs": 0,
+      "updated_failed_runs": 0,
+      "updated_latency_p50_seconds": 14.526,
+      "updated_latency_p95_seconds": 23.03,
+      "updated_peak_rss_mib": 1754.1
+    }
+  ],
+  "limitations": "25 public read-speech clips per language. Paired percentile bootstrap resamples clips 10,000 times with seed 20261201; intervals are descriptive and do not account for repeated speakers. Raw orthography remains significant. No claim of learner-mistake detection, pronunciation scoring, learning gain, or universal best model. Models may have encountered public text in pretraining. Holdout is untouched only with respect to this local model-selection process."
+}
