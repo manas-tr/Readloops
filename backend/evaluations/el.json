@@ -1,0 +1,9 @@
+[
+  {"name":"case punctuation and sigma","reference":"Ο ΝΙΚΟΣ διαβάζει.","transcript":"ο νικοσ διαβάζει","counts":{"changed":0,"skipped":0,"added":0}},
+  {"name":"omitted word","reference":"Η Άννα πήγε στο σπίτι","transcript":"Η Άννα πήγε σπίτι","counts":{"changed":0,"skipped":1,"added":0}},
+  {"name":"replacement","reference":"Το βιβλίο είναι μικρό","transcript":"Το βιβλίο είναι μεγάλο","counts":{"changed":1,"skipped":0,"added":0}},
+  {"name":"insertion","reference":"Η πόρτα άνοιξε","transcript":"Η μικρή πόρτα άνοιξε","counts":{"changed":0,"skipped":0,"added":1}},
+  {"name":"tonos preserved","reference":"Πού πας","transcript":"Που πας","counts":{"changed":1,"skipped":0,"added":0}},
+  {"name":"diaeresis preserved","reference":"τα παϊδάκια","transcript":"τα παιδάκια","counts":{"changed":1,"skipped":0,"added":0}},
+  {"name":"unicode normalization","reference":"καφές","transcript":"καφές","counts":{"changed":0,"skipped":0,"added":0}}
+]

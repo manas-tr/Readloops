@@ -1,0 +1,9 @@
+[
+  {"name":"case and punctuation","reference":"Hello, Anna!","transcript":"hello anna","counts":{"changed":0,"skipped":0,"added":0}},
+  {"name":"omitted word","reference":"She read the book","transcript":"She read book","counts":{"changed":0,"skipped":1,"added":0}},
+  {"name":"replacement","reference":"He bought warm bread","transcript":"He bought cold bread","counts":{"changed":1,"skipped":0,"added":0}},
+  {"name":"insertion","reference":"The door opened","transcript":"The blue door opened","counts":{"changed":0,"skipped":0,"added":1}},
+  {"name":"curly apostrophe","reference":"I don’t know","transcript":"I don't know","counts":{"changed":0,"skipped":0,"added":0}},
+  {"name":"contraction preserved","reference":"We can't go","transcript":"We cant go","counts":{"changed":1,"skipped":0,"added":0}},
+  {"name":"repeated word","reference":"I read the book","transcript":"I read read the book","counts":{"changed":0,"skipped":0,"added":1}}
+]

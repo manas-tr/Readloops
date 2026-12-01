@@ -23,3 +23,7 @@ data/
 *.log
 .DS_Store
 Thumbs.db
+
+# Local model weights and verification audio
+models/
+verification-audio/
