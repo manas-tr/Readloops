@@ -12,7 +12,8 @@ from typing import Literal
 from content import BY_ID, public_passage
 from scoring import align
 from speech import MAX_BYTES, SpeechError, transcribe
-from database import ReadingSession, Recording, engine, transaction, now
+from database import ReadingSession, Recording, SpeechObservation, engine, transaction, now
+from pilot_runtime import guard_create, guard_review, participant
 from exercises import exercise_for, public_exercise
 from policy import select_exercise
 
@@ -104,6 +105,7 @@ def create_session(body: CreateRequest):
             return serialize(existing, db.get(Recording, existing.id) is not None)
         if passage['split'] == 'evaluation' and db.exec(select(ReadingSession).where(ReadingSession.passage_id == passage['id'])).first():
             raise HTTPException(409, 'This evaluation passage has already been opened on this computer. Resume it from Progress if unfinished.')
+        guard_create(body.id, body.passage_id, body.mode)
         row = ReadingSession(id=str(body.id), passage_id=passage['id'], language=passage['language'], split=passage['split'], selection_mode=body.mode, draft=Draft().model_dump_json())
         db.add(row)
         db.flush()
@@ -173,6 +175,9 @@ def store_audio(identifier, data, content_type, revision):
             raise HTTPException(409, 'This session changed in another tab. Reopen it before replacing the recording.')
         if old and old.data == data:
             return serialize(row, True)
+        observation = db.get(SpeechObservation, identifier)
+        if observation:
+            db.delete(observation)
         if old:
             old.data, old.content_type = data, content_type
             db.add(old)
@@ -219,7 +224,16 @@ def transcribe_saved(identifier: str):
             raise HTTPException(422, 'Save the recording before transcribing.')
         language, data = row.language, recording.data
     try:
-        return transcribe(data, language)
+        result = transcribe(data, language)
+        if participant() is not None:
+            with transaction() as db:
+                row = load(db, identifier)
+                current = db.get(Recording, identifier)
+                if row.status != 'active' or row.decision or current is None or current.data != data:
+                    raise HTTPException(409, 'The recording or session changed during transcription. Reopen it before continuing.')
+                if db.get(SpeechObservation, identifier) is None:
+                    db.add(SpeechObservation(session_id=identifier, audio_sha256=hashlib.sha256(data).hexdigest(), payload=json.dumps(result, ensure_ascii=False)))
+        return result
     except SpeechError as exc:
         raise HTTPException(exc.status, str(exc)) from exc
 
@@ -232,6 +246,7 @@ def assign_exercise(identifier: str):
             return serialize(row, db.get(Recording, identifier) is not None)
         if row.status != 'active':
             raise HTTPException(409, 'This session is not active.')
+        guard_review(db, row)
         history = [(json.loads(other.decision), json.loads(other.answer)) for other in db.exec(select(ReadingSession).where(ReadingSession.language == row.language, ReadingSession.split == 'practice')).all() if other.decision and other.answer]
         draft = json.loads(row.draft)
         decision = select_exercise(row.selection_mode, row.language, draft, comparison_for(row), history, evaluation=row.split == 'evaluation')
@@ -284,8 +299,14 @@ def finish_session(identifier: str):
 
 @router.delete('/sessions/{identifier}')
 def delete_session(identifier: str):
+    if participant() is not None:
+        raise HTTPException(409, 'Pilot readings cannot be reset individually. You can stop now or ask the organiser to withdraw your whole participant record.')
     with transaction() as db:
         row = load(db, identifier)
+        observation = db.get(SpeechObservation, identifier)
+        if observation:
+            db.delete(observation)
+            db.flush()
         audio = db.get(Recording, identifier)
         if audio:
             db.delete(audio)

@@ -1,0 +1,47 @@
+{
+  "checked_on": "2026-12-01",
+  "software_status": "Pilot implementation and preparation complete",
+  "validation": {
+    "main_and_clean_source_copy": {
+      "backend_tests_passed": 41,
+      "frontend_tests_passed": 21,
+      "production_build": "passed",
+      "dependency_check": "passed"
+    },
+    "clean_install": "New Python environment and fresh npm install from committed locks on the same Windows computer; not independent hardware verification",
+    "offline_speech_smoke": {
+      "en": "passed",
+      "el": "passed",
+      "audio": "Existing public FLEURS clips en-00.wav and el-00.wav",
+      "weights": "Previously downloaded pinned multilingual medium model reused offline"
+    }
+  },
+  "pilot_status": "No participants enrolled",
+  "participants_enrolled": 0,
+  "manual_checks": "Owner reports steps 1-3 complete; no numerical human-feedback results were supplied",
+  "remaining_human_work": [
+    "Actual informed consent and adult pilot sessions",
+    "Human transcription review and interpretation of real outcomes",
+    "Screen-recorded demo by the owner; assistant screen/microphone access remains disabled",
+    "Final README when the owner is ready"
+  ],
+  "model_adaptation": "Deferred; no pilot-data training performed",
+  "source_sha256": {
+    "backend/database.py": "7566f8031a41d41a5cd86ca51a9a281744f435a32c22f1051804b419adb51853",
+    "backend/main.py": "500a86b350c71293e8198d9656bbb8af83393c213c3d45bca911b2a67e6353fa",
+    "backend/sessions.py": "4f65bc6bb550c5aadfdb59b6df02f9d1ae9e2930f586ee2bf03391604fc6aaf4",
+    "backend/pilot.py": "59042e13869d1951d535d79c39bcb71bebb5516e804a516e40f37d7e7322933b",
+    "backend/pilot_store.py": "cf0942edb435830de78e242f65d3aa9a142d4c9ad68648cfc4437d1e6d6c33f8",
+    "backend/pilot_runtime.py": "bbf48ee7c0109629b970e4d42f0805ff7c6da69a3f197a72e76c5f09bb947288",
+    "backend/pilot_analysis.py": "11e178b7c4e96a721652175709e40286feae000ec68e7eea5a9144681e1d626a",
+    "backend/text_metrics.py": "6cff2a08655cfea849a322d5030b47159c98e8a175be1a3d6b2eb183725fdcb6",
+    "backend/tests/test_pilot.py": "882a229510c1d75828935f7c2013825c00acecf914b86473dea941e056060a7f",
+    "backend/requirements.lock.txt": "79ae0289990c620ed5bf50b31a23c63c8f0c1dcfe0dd24fa7eb2c94151e03493",
+    "frontend/src/App.jsx": "dd66cd11c8a46e1c891c51eb9d47db770a2047f3e6396fa67c497ca6c15fe364",
+    "frontend/src/Session.jsx": "e8ccb8e000923c0ae206b611b6552559f2ca115012f5dbc2b63852783e5246ad",
+    "frontend/src/useDraft.js": "0f55ef048fb8faf29502e33d5201b46de7f106789a146afdea24225fd7d96dd2",
+    "frontend/src/Pilot.test.jsx": "e941bd0d8c516969cb55b9ee951eca4b8f7e0e15836a3175a9b2ed4ee832137e",
+    "frontend/src/PilotDraft.test.jsx": "366aaae9cda623cf874a89cfdb27305ce777d40b42b9ce77857c6316830c0c46",
+    "frontend/package-lock.json": "143a05998e1f87457694518de4cf520122140d13a95ef245b53c1c1d5537a007"
+  }
+}

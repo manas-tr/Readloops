@@ -1,0 +1,89 @@
+ReadLoops: reproducible local setup
+
+This is the setup guide while the root README remains intentionally empty.
+Required software, models and dependencies are free. No hosted API, login,
+credit card, domain, subscription or rented GPU is required.
+
+TESTED MACHINE
+Windows, Intel Core i7-1255U, 16 GB RAM, Intel Iris Xe.
+Python 3.11.6; Node 24.21; npm 11.19. The model uses CPU INT8 and four threads.
+FFmpeg was available on the development machine; faster-whisper decodes through
+PyAV, so a separate FFmpeg executable is not required for normal transcription.
+
+FRESH CHECKOUT
+1. Install Python 3.11 and Node.js LTS using their official installers if missing:
+   https://www.python.org/downloads/windows/
+   https://nodejs.org/
+   Install VS Code if needed: https://code.visualstudio.com/
+2. Open the project folder in VS Code. Open Terminal > New Terminal, PowerShell.
+3. From the project root run:
+
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\setup.ps1 -DownloadModel -Ipv4
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\check.ps1
+
+The process-only execution-policy option permits these local scripts without
+changing your system execution policy. Review scripts before running them.
+Setup creates .venv, installs the committed Python lock and npm lock, and downloads
+the pinned MIT-licensed medium model if requested. Network access is needed only
+for setup/downloads. Dependencies and weights can then be reused offline.
+The model download is approximately 1.53 GB. Allow several GB of free disk space.
+
+START
+First terminal:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+Second terminal:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-frontend.ps1
+Open the local URL printed by Vite, normally http://127.0.0.1:5173.
+The backend listens only on 127.0.0.1:8000. Stop a server with Ctrl+C.
+Restart the backend after Python changes. Refresh the frontend afterward.
+
+EXPECTED RESULTS
+The check script passes backend and frontend tests and creates frontend/dist.
+Setup shows the local model as ready. A manual session needs no model or microphone.
+Recordings stay on this computer. English and Greek results remain separate.
+Speech transcripts must be reviewed; suggestions are not pronunciation diagnoses.
+
+CURRENT MEASURED EVIDENCE
+The paired 25-clip-per-language public FLEURS holdout comparison gave English WER
+51.5% -> 4.6% and Greek WER 56.8% -> 16.9% for the original and updated pipelines.
+Median updated processing time was 10.5s English and 14.5s Greek. These are not
+learner-error detection or learning-effectiveness results. Exact reports and
+limitations are in reports/reliability-comparison.json and THIRD_PARTY_NOTICES.md.
+
+BACKUP AND DELETION
+   .\.venv\Scripts\python.exe backend\backup.py
+Personal sessions use data/readloops.sqlite3 by default. READLOOPS_DB can select
+a different local file. Pilot participants use separate files; see PILOT_PROTOCOL.txt.
+Close participant servers before withdrawal. Avoid extra copies of pilot data.
+Deleting a live session does not erase separately made backups.
+
+TROUBLESHOOTING
+- Python launcher missing: reopen VS Code after installation and check py -3.11 --version.
+- npm.ps1 blocked: scripts use npm.cmd. Do not change global execution policy.
+- Port 8000 already in use: stop the previous ReadLoops backend with Ctrl+C.
+- Model download stalls: use --ipv4. Downloads resume and file hashes are checked.
+- Model not ready: run .\.venv\Scripts\python.exe backend\download_model.py --ipv4.
+- Slow recognition: medium prioritizes accuracy. To use the installed small model,
+  set $env:READLOOPS_MODEL = 'small' before starting the PERSONAL backend.
+  Do not change models midway through an enrolled pilot; configuration is locked.
+- Save conflict or outdated backend: keep the browser draft, restart the backend,
+  reopen the session, and resolve the displayed conflict before editing again.
+- Microphone unavailable: grant browser permission yourself, choose an existing
+  recording, or use manual practice. No cloud microphone service is involved.
+
+MAIN FILES
+backend/pilot_store.py: consent records, stratified allocation, retention and withdrawal.
+backend/pilot_runtime.py: validates participant configuration and reading order.
+backend/pilot_analysis.py: exports blank human-review forms and calculates honest summaries.
+backend/pilot.py: terminal commands for the organiser. It never invents participant data.
+scripts/setup.ps1: installs pinned dependencies; downloads a model only when requested.
+scripts/check.ps1: runs the actual regression suite and production build.
+
+VALIDATION AND LIMIT
+On 2026-12-01, setup.ps1 succeeded in a clean source copy with a new Python
+environment and fresh npm dependencies on the same Windows computer. All 41
+backend tests, 21 frontend tests, and the production build passed in both copies.
+Offline English and Greek transcription also worked in the fresh environment,
+reusing the previously downloaded model weights and public benchmark audio.
+This is not independent verification on another person's hardware. No test here
+claims that a real adult pilot has been completed. See reports/pilot-readiness.json.

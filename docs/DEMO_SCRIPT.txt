@@ -1,0 +1,59 @@
+ReadLoops: three-minute local demo plan
+
+Record this yourself. Screen and microphone access have not been granted to the
+assistant. No real pilot recordings or participant identities belong in the demo.
+Use your own consenting adult recording and a separate demo database.
+
+PREPARE
+Stop the existing backend. In a new terminal at the project root:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1 -Demo
+In another terminal:
+   powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\start-frontend.ps1
+The demo uses data/demo.sqlite3. Open the local app. Hide unrelated windows and
+notifications. Verify the model is ready before recording the demonstration.
+
+RECORD FOR FREE
+Windows 11 Snipping Tool supports video recording. Open it, select Record, New,
+choose the application region, and Start. You can also use Windows+Shift+R.
+Stop and save the video locally. Use the recording controls available on your
+Windows version for sound, or make a silent captioned demonstration. No paid
+editor, template, subscription, cloud upload or domain is required.
+Official instructions:
+https://support.microsoft.com/en-us/windows/apps/use-snipping-tool-to-capture-screenshots
+
+0:00-0:25  PURPOSE
+Show the reading interface. Say: "ReadLoops is a local reading-practice prototype
+for adults using English or Greek. It offers correctable word suggestions. It
+does not diagnose pronunciation or claim that speech recognition is always right."
+
+0:25-1:20  REAL SESSION
+Choose English. Record yourself reading a practice passage. Transcribe locally.
+Leave processing time visible or label any cut as a time edit. Replay, correct a
+recognition error if one occurs, and confirm the transcript. Compare words.
+Do not stage an invented speech error as if the model detected a real mistake.
+Complete the exercise and save. Show the result in Progress.
+
+1:20-1:50  GREEK AND RECOVERY
+Show Greek material. If you do not speak Greek, show the interface without
+pretending to validate pronunciation. Resume a saved session or refresh to show
+persistence. Keep personal and demo data separate from pilot data.
+
+1:50-2:25  ENGINEERING
+Show Setup and the measured public benchmark. State the actual sample count and
+latency. Explain CPU inference, SQLite recovery, strict separation of languages,
+and fixed versus adaptive selection. Synthetic bandit results are not user gains.
+
+2:25-3:00  EVIDENCE AND LIMITATIONS
+Show the actual test/build output and reports/reliability-comparison.json.
+Say whether the adult pilot is merely prepared or actually completed. If complete,
+use only real aggregate results and disclose missingness. Mention Greek errors,
+short-term feasibility limits, and the lack of validated pronunciation scoring.
+
+CAPTION CHECKLIST
+Local and free. Adults 18+. English and Greek. Human-correctable transcript.
+No pronunciation diagnosis. No invented learner gains. No private participant data.
+
+AFTER RECORDING
+Watch the whole video yourself. Check audio, readability, privacy and truthful cuts.
+Save it under verification-audio or another ignored local folder until you decide
+where to share it. No publishing or GitHub push is performed by this workflow.

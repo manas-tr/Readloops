@@ -35,6 +35,14 @@ class Recording(SQLModel, table=True):
     data: bytes = Field(sa_column=Column(LargeBinary, nullable=False))
 
 
+class SpeechObservation(SQLModel, table=True):
+    """Original pilot ASR output, before learner edits; never a human reference."""
+    session_id: str = Field(primary_key=True, foreign_key='readingsession.id')
+    audio_sha256: str
+    payload: str
+    created_at: str = Field(default_factory=now)
+
+
 def database_path():
     return Path(os.environ.get('READLOOPS_DB', str(Path(__file__).resolve().parents[1] / 'data' / 'readloops.sqlite3'))).resolve()
 

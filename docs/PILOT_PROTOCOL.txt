@@ -1,0 +1,140 @@
+ReadLoops adult feasibility pilot v1
+
+PURPOSE AND CURRENT STATUS
+Check whether consent, recording, correction, recovery and human review work,
+and collect exploratory outcomes for fixed versus adaptive exercise selection.
+The project owner reports the earlier manual/content/feedback checks complete.
+No numerical human-feedback results were supplied. This is acceptance feedback,
+not a measured 100% success rate. Real participants have not been fabricated.
+
+DESIGN FIXED BEFORE ENROLMENT
+Adults 18+ only. Participation is voluntary and unpaid. One language per person
+for this cohort. Do not enrol the same person repeatedly or in both languages.
+Initial feasibility target: eight adults per language, four per policy. This is
+an operational target, not a power calculation or a claim of sufficient evidence.
+Within each language, random blocks of four balance policy and assessment order:
+fixed/A-first, fixed/B-first, adaptive/A-first, adaptive/B-first.
+Allocation happens only after consent. Participants keep the assigned policy.
+Each participant has a separate SQLite file and an independent policy history.
+
+Sequence: unseen assessment A or B, six practice sessions, then the other unseen
+assessment. The current practice bank repeats two passages three times. This can
+produce familiarity effects. Two assessment forms are not difficulty-calibrated.
+The short, cold-start adaptive policy comparison is exploratory, not an efficacy
+study. Stop at the target or document why collection stopped earlier. Never stop
+because one policy temporarily looks better. Report incomplete participants.
+No model adaptation is planned. No pilot audio is used for model training.
+
+BEFORE THE FIRST PARTICIPANT
+- Use the tested model, code and content. Do not change them during this cohort.
+- Read the consent text in backend/pilot_store.py. Check that the participant
+  understands it. Have the Greek wording checked by a fluent reader before use.
+- Decide who the organiser and reviewers are and provide a real contact route.
+- Keep the computer private. Do not put participant recordings in Git or a demo.
+- Explain that feedback can be wrong and that participants may stop without reason.
+- Do not include people who have already read these assessment passages.
+- Do not enrol another person until the previous participant backend is stopped.
+
+ENROL: THE PARTICIPANT MUST ACTUALLY AGREE
+From the project root, with the participant present:
+
+   .\.venv\Scripts\python.exe backend\pilot.py enroll --language en --contact "YOUR REAL CONTACT OR AGREED IN-PERSON ROUTE"
+
+Use --language el for Greek. Replace the contact placeholder with a usable route.
+Read the displayed information. The two prompts confirm adulthood and voluntary
+agreement. Do not enter agreement on someone's behalf or automate these prompts.
+If they decline, no enrolment is created. No name or birth date is requested.
+Give the participant the printed code and deletion deadline.
+
+RUN
+Stop the ordinary backend with Ctrl+C. Keep or start the normal Vite frontend.
+
+   .\.venv\Scripts\python.exe backend\pilot.py serve PARTICIPANT-CODE
+
+Refresh the app. Its pilot banner identifies the participant and shows progress.
+Language, policy and reading order are locked. Complete the next reading offered.
+Every pilot reading needs a saved recording and a checked transcript. If ASR
+fails, the participant may replay and type what they said, then confirm review.
+This fallback is recorded without inventing an ASR success.
+Participants can save and leave or stop. Resume with the same code, not a new one.
+After all eight readings, stop the participant backend with Ctrl+C and close the
+participant's browser tab. Pending pilot text uses temporary tab storage; saved
+work is in that participant's database. Save successfully before closing a tab
+when you want to resume later. Close all of that participant's tabs on withdrawal.
+
+Ask optional usability questions, including if a participant stops early:
+   .\.venv\Scripts\python.exe backend\pilot.py feedback PARTICIPANT-CODE
+Enter skips any question. Ratings and problem categories are stored locally.
+The report shows response counts alongside ratings; missing answers are not zeros.
+
+HUMAN REVIEW
+Use a reviewer fluent in the chosen language. Prefer someone who did not run the
+session. These exports omit policy, stage and model transcript to reduce bias.
+They are not a guarantee of full blinding.
+
+   .\.venv\Scripts\python.exe backend\pilot.py review PARTICIPANT-CODE
+
+Export only after recording collection has stopped. The command refuses to
+overwrite an existing review. It writes recordings plus human-review.json under
+data/pilot/reviews/PARTICIPANT-CODE, which is excluded from Git.
+For each recording, listen before inspecting any model/learner transcript.
+Fill human_transcript with the exact words heard, including changed words and
+omissions. Do not copy the reference passage. Enter a pseudonymous reviewer_code.
+Use audibility: clear, partly_unintelligible, no_speech, or unusable.
+Replay and check once more before setting checked_again to true.
+Unknown or unintelligible words must not be guessed to improve scores. Such
+recordings remain unscored and are counted as missing human outcomes.
+Source audio checksums protect against scoring a review of a different recording.
+For stronger evidence, have another fluent reviewer audit a subset independently
+and resolve differences before finalizing the form. Document that process.
+
+REPORT
+   .\.venv\Scripts\python.exe backend\pilot.py report
+
+Output: data/pilot/aggregate-report.json, kept private by default.
+English and Greek are reported separately. Per arm: enrolled, withdrawn, expired,
+completed, missing review pairs, before/after human word-difference rates, and
+mean within-person reduction. Positive reduction means fewer text differences.
+The between-arm difference is descriptive; no winner or significance is asserted.
+Exercise correctness is secondary and does not prove learning.
+Original ASR is stored separately before learner edits. Reviewed recordings can
+also yield ASR WER and strict text-event suggestion precision/recall. Events use
+reference positions plus exact normalized changed/added words; ambiguous repeated
+words can align differently. These exploratory metrics do not score pronunciation.
+If there are no proposed suggestions or actual differences, the corresponding
+precision/recall denominator is zero and the result stays null, never 100%.
+No participants or missing reviews produce explicit no-data/missing counts.
+
+WITHDRAWAL AND RETENTION
+Participants may contact the organiser using their code. Stop their backend first:
+
+   .\.venv\Scripts\python.exe backend\pilot.py withdraw PARTICIPANT-CODE --confirm
+
+Close the participant's browser tabs too, clearing temporary pending text.
+This command revokes consent and deletes their participant database and local review
+exports. A minimal withdrawal/allocation record remains to count attrition and
+avoid reusing the randomization slot. Separately made backups need manual removal.
+The withdrawal command refreshes the local aggregate to exclude their outcomes. Previously
+shared aggregates may not be recallable; this is disclosed in the consent text.
+Data must be deleted within 90 days. Check deadlines regularly:
+
+   .\.venv\Scripts\python.exe backend\pilot.py purge-expired
+   .\.venv\Scripts\python.exe backend\pilot.py purge-expired --confirm
+
+The first command lists expired records. The second deletes their local files.
+No scheduled deletion is installed. The organiser is responsible for timely use.
+If Windows reports an open file, close the participant server and retry. Consent
+is revoked before deletion, so an interrupted deletion cannot resume participation.
+
+PUBLICATION AND HONEST CLAIMS
+Inspect aggregates before deciding what to share. Do not publish participant codes,
+recordings, transcripts, consent records or reviewer identities. Do not invent
+outcomes to fill an empty table. State counts, missingness, protocol deviations,
+form differences, repeated practice, and the small sample. Public ASR benchmarks
+and synthetic policy simulations are separate from real participant evidence.
+Leave README empty until the owner is ready to write the final product account.
+
+CONSENT/DATA-HANDLING REFERENCES
+These informed the practical wording; this prototype does not claim legal approval.
+https://www.gov.uk/service-manual/user-research/managing-user-research-data-participant-privacy
+https://www.gov.uk/service-manual/user-research/taking-notes-and-recording-user-research-sessions

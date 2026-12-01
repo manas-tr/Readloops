@@ -7,8 +7,9 @@ import { useRecorder } from './useRecorder.js'
 const STEPS = ['Read', 'Review', 'Exercise', 'Finish']
 const differenceLabels = { skipped: 'Possibly skipped', changed: 'Possibly changed', added: 'Possible extra word' }
 
-export function Session({ passage, savedSession, onFinish, onLeave }) {
-  const [restored] = useState(() => initialDraft(savedSession))
+export function Session({ passage, savedSession, onFinish, onLeave, pilot = false }) {
+  const recoveryStorage = pilot ? sessionStorage : localStorage
+  const [restored] = useState(() => initialDraft(savedSession, recoveryStorage))
   const [step, setStep] = useState(savedSession.status === 'completed' ? 3 : restored.step)
   const [assigned, setAssigned] = useState(savedSession.exercise || null)
   const [finished, setFinished] = useState(savedSession.status === 'completed')
@@ -33,7 +34,7 @@ export function Session({ passage, savedSession, onFinish, onLeave }) {
   const mounted = useRef(true)
   const heading = useRef(null)
   const draft = { step: Math.min(step, 2), transcript: text, source, compared, transcript_reviewed: reviewed, dismissed: Object.keys(dismissed).filter(id => dismissed[id]) }
-  const persistence = useDraft(savedSession, draft, !assigned && !finished)
+  const persistence = useDraft(savedSession, draft, !assigned && !finished, recoveryStorage)
   const reported = useRef(savedSession.status === 'completed')
 
   useEffect(() => {
@@ -196,7 +197,7 @@ export function Session({ passage, savedSession, onFinish, onLeave }) {
       <textarea id="transcript" lang={passage.language} value={text} maxLength={6000} disabled={blocked} onChange={event => updateText(event.target.value)} rows={6} placeholder={passage.language === 'en' ? 'Type or correct your transcript here.' : 'Γράψτε ή διορθώστε το κείμενο εδώ.'} />
       {speechInfo && <p className="small-note">Audio: {speechInfo.audio_seconds}s. Local transcription: {speechInfo.processing_seconds}s. {source === 'speech-edited' ? 'Transcript edited by you.' : ''}</p>}
       {speechInfo?.warnings?.map(message => <p className="notice-box" key={message} role="status">{message}</p>)}
-      {source.startsWith('speech') && <label className="review-confirmation"><input type="checkbox" checked={reviewed} disabled={blocked} onChange={event => { setReviewed(event.target.checked); setCompared(false); setComparison(null); setDismissed({}) }} /> I checked the transcript against my recording. It matches the words I actually said.</label>}
+      {(source.startsWith('speech') || pilot) && <label className="review-confirmation"><input type="checkbox" checked={reviewed} disabled={blocked} onChange={event => { setReviewed(event.target.checked); setCompared(false); setComparison(null); setDismissed({}) }} /> I checked the transcript against my recording. It matches the words I actually said.</label>}
       <button className="secondary-button" disabled={!text.trim() || blocked || (source.startsWith('speech') && !reviewed)} onClick={compare}>{comparison ? 'Compare again' : 'Compare words'}</button>
       {comparison && <div className="comparison"><h2>{comparison.differences.length ? 'Possible differences' : 'No word differences found'}</h2><p>{comparison.notice}</p><p className="small-note">{comparison.normalization}</p><ul className="difference-list">{comparison.differences.map(item => <li key={item.id} className={dismissed[item.id] ? 'dismissed' : ''}><div><strong>{differenceLabels[item.kind]}</strong><span lang={passage.language}>Passage: {item.expected || '(none)'} / Transcript: {item.heard || '(none)'}</span>{item.reference_index !== null && <small>Passage word {item.reference_index + 1}</small>}</div><label><input type="checkbox" checked={Boolean(dismissed[item.id])} onChange={event => setDismissed(value => ({ ...value, [item.id]: event.target.checked }))} /> Dismiss suggestion</label></li>)}</ul>{comparison.differences.length > 0 && <p>{kept} suggestions kept for review. These are not confirmed reading errors.</p>}</div>}
       <div className="button-row"><button className="secondary-button" disabled={blocked} onClick={() => { setStep(0); setError('') }}>Back to reading</button>{comparison ? <button className="primary-button" disabled={blocked} onClick={() => continueToExercise(false)}>Continue to exercise</button> : <button className="primary-button" disabled={blocked} onClick={() => continueToExercise(true)}>Continue without word comparison</button>}</div>

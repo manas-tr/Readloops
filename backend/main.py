@@ -10,9 +10,21 @@ from pydantic import BaseModel, Field
 from content import BY_ID, PASSAGES, public_passage
 from scoring import align, tokenize
 from speech import MAX_BYTES, SpeechError, model_status, transcribe
+from pilot_runtime import participant, status as pilot_status, guard_passage
 
-app = FastAPI(title="ReadLoops", version="0.9.0")
+app = FastAPI(title="ReadLoops", version="0.10.0")
 app.include_router(router)
+
+
+@app.middleware('http')
+async def check_pilot_consent(request, call_next):
+    try:
+        await run_in_threadpool(participant)
+    except HTTPException as exc:
+        return JSONResponse(status_code=exc.status_code, content={'detail': exc.detail})
+    response = await call_next(request)
+    response.headers['Cache-Control'] = 'no-store'
+    return response
 
 
 @app.exception_handler(SQLAlchemyError)
@@ -24,17 +36,19 @@ Language = Literal["en", "el"]
 @app.get("/api/health")
 def health():
     engine()
-    return {"status": "ok", "service": "readloops", "version": app.version, "speech": model_status()}
+    return {"status": "ok", "service": "readloops", "version": app.version, "speech": model_status(), "pilot": pilot_status()}
 
 
 @app.get("/api/passages")
 def list_passages(language: Language, split: Literal["practice", "evaluation"] = "practice"):
-    return [{"id": p["id"], "title": p["title"], "language": p["language"], "split": p["split"], "word_count": len(tokenize(p["text"], language))} for p in PASSAGES if p["language"] == language and p["split"] == split]
+    pilot = pilot_status()
+    return [{"id": p["id"], "title": p["title"], "language": p["language"], "split": p["split"], "word_count": len(tokenize(p["text"], language))} for p in PASSAGES if p["language"] == language and p["split"] == split and (pilot is None or (pilot['next'] and p['id'] == pilot['next']['passage_id']))]
 
 
 def get_passage(passage_id):
     if passage_id not in BY_ID:
         raise HTTPException(404, "This passage was not found. Choose another passage.")
+    guard_passage(passage_id)
     return BY_ID[passage_id]
 
 
