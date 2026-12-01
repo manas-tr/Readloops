@@ -1,0 +1,25 @@
+# Dependencies and build output
+node_modules/
+dist/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Local settings, recordings, and learner data
+.env
+.env.*
+!.env.example
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+recordings/
+data/
+*.wav
+*.webm
+*.mp3
+*.log
+.DS_Store
+Thumbs.db
