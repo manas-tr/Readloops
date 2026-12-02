@@ -31,3 +31,7 @@ verification-audio/
 # Immutable public frontend required by an existing frozen pilot cohort
 !compat/pilot_v010/frontend/dist/
 !compat/pilot_v010/frontend/dist/**
+
+# Browser verification output
+frontend/test-results/
+frontend/playwright-report/

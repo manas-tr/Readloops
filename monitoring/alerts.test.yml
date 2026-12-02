@@ -1,0 +1,66 @@
+rule_files:
+  - /etc/prometheus/alerts.yml
+evaluation_interval: 1m
+tests:
+  - interval: 1m
+    input_series:
+      - series: 'up{job="readloops"}'
+        values: '0 0 0'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ReadLoopsUnavailable
+        exp_alerts:
+          - exp_labels: {job: readloops, severity: critical}
+            exp_annotations:
+              summary: ReadLoops cannot be scraped
+              description: Check docker compose ps and app logs. Saved data remains in the application volume.
+  - interval: 1m
+    input_series:
+      - series: 'up{job="readloops"}'
+        values: '1 1 1 1'
+      - series: 'readloops_metrics_collection_success'
+        values: '1 1 1 1'
+      - series: 'readloops_worker_up'
+        values: '1 1 1 1'
+      - series: 'readloops_jobs{language="en",state="queued"}'
+        values: '0 0 0 0'
+    alert_rule_test:
+      - {eval_time: 3m, alertname: ReadLoopsUnavailable, exp_alerts: []}
+      - {eval_time: 3m, alertname: ReadLoopsWorkerUnavailable, exp_alerts: []}
+      - {eval_time: 3m, alertname: ReadLoopsMetricsUnavailable, exp_alerts: []}
+      - {eval_time: 3m, alertname: ReadLoopsQueueFull, exp_alerts: []}
+      - {eval_time: 3m, alertname: ReadLoopsServerErrors, exp_alerts: []}
+  - interval: 1m
+    input_series:
+      - series: 'readloops_worker_up'
+        values: '0 0 0'
+      - series: 'readloops_jobs{language="en",state="queued"}'
+        values: '4 4 4 4'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ReadLoopsWorkerUnavailable
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: The local CPU worker has no current lease}
+      - eval_time: 3m
+        alertname: ReadLoopsQueueFull
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: The bounded inference queue has remained full}
+  - interval: 1m
+    input_series:
+      - series: 'readloops_metrics_collection_success'
+        values: '0 0 0'
+      - series: 'readloops_http_requests_total{method="POST",route="/api/sessions",status="500"}'
+        values: '0 2 4 6 8 10'
+    alert_rule_test:
+      - eval_time: 2m
+        alertname: ReadLoopsMetricsUnavailable
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: The operational metrics could not read SQLite}
+      - eval_time: 5m
+        alertname: ReadLoopsServerErrors
+        exp_alerts:
+          - exp_labels: {severity: warning}
+            exp_annotations: {summary: Multiple server errors occurred in five minutes}

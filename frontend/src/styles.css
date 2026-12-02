@@ -185,3 +185,8 @@ h1 { margin: 0 0 7px; font-size: clamp(30px, 3vw, 38px); font-weight: 900; lette
   .secondary-button { font-size: 12px; padding-inline: 9px; }
 }
 @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+
+@media (max-width: 520px) {
+  .sidebar { flex-wrap: wrap; gap: 12px; }
+  .sidebar nav { flex-basis: 100%; justify-content: space-between; }
+}

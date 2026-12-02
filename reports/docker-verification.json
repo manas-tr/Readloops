@@ -1,0 +1,29 @@
+{
+  "verified_at": "2026-12-02T06:04:31.537054+00:00",
+  "checks": {
+    "health": true,
+    "frontend_served": true,
+    "restart_persistence": true,
+    "prometheus_target_up": true,
+    "metrics_ingested": true,
+    "no_session_ids_in_metrics": true,
+    "own_demo_sessions_removed": true
+  },
+  "languages": [
+    {
+      "language": "en",
+      "actual_inference": true,
+      "model": "Systran/faster-whisper-medium",
+      "audio_seconds": 10.56,
+      "end_to_end_seconds": 60.114701
+    },
+    {
+      "language": "el",
+      "actual_inference": true,
+      "model": "Systran/faster-whisper-medium",
+      "audio_seconds": 11.04,
+      "end_to_end_seconds": 31.386641
+    }
+  ],
+  "notice": "Local integration check with synthetic typed content or public FLEURS clips. Not learner outcomes or a new accuracy benchmark."
+}

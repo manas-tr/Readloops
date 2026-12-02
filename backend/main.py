@@ -14,6 +14,10 @@ from content import BY_ID, PASSAGES, public_passage
 from scoring import align, tokenize
 from speech import MAX_BYTES, SpeechError, model_status, transcribe
 from pilot_runtime import participant, status as pilot_status, guard_passage
+from telemetry import MetricsMiddleware,metrics
+import os
+from pathlib import Path
+from fastapi.staticfiles import StaticFiles
 
 @asynccontextmanager
 async def lifespan(app):
@@ -27,7 +31,9 @@ async def lifespan(app):
         await run_in_threadpool(worker.stop)
 
 
-app = FastAPI(title="ReadLoops", version="0.11.0", lifespan=lifespan)
+app = FastAPI(title="ReadLoops", version="0.12.0", lifespan=lifespan)
+app.add_middleware(MetricsMiddleware)
+app.add_api_route('/metrics',metrics,methods=['GET'],include_in_schema=False)
 app.include_router(router)
 app.include_router(jobs_router)
 app.include_router(lab_router)
@@ -106,3 +112,7 @@ def check_answer(body: AnswerRequest):
 @app.post("/api/transcribe", deprecated=True)
 async def transcribe_audio(request: Request, language: Language):
     raise HTTPException(410, 'Save audio to a session and POST /api/sessions/{id}/jobs. Synchronous inference has been replaced by durable jobs.')
+
+
+if os.environ.get('READLOOPS_SERVE_FRONTEND')=='1':
+    app.mount('/',StaticFiles(directory=Path(__file__).resolve().parents[1]/'frontend/dist',html=True),name='frontend')

@@ -1,0 +1,23 @@
+# Allow only source and public aggregate reports into the build context.
+**
+!Dockerfile
+!backend/
+backend/**
+!backend/*.py
+!backend/requirements.lock.txt
+!backend/tests/
+!backend/tests/*.py
+!backend/evaluations/
+!backend/evaluations/**
+!frontend/
+frontend/**
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/vite.config.js
+!frontend/src/
+!frontend/src/**
+!reports/
+reports/**
+!reports/benchmark-latest.json
+# No data/, models/, .git/, .venv/, node_modules/, pilot snapshot or recordings.

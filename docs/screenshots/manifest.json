@@ -1,0 +1,31 @@
+{
+  "captured_at": "2026-12-02T06:07:38.310Z",
+  "browser": "159.0.8154.6",
+  "tool": "Playwright, real rendered pages; no image compositing",
+  "captures": [
+    {
+      "filename": "readloops-english.png",
+      "caption": "English passage selection in the actual local container app.",
+      "url": "http://127.0.0.1:8080/",
+      "sha256": "462e7dde21e2218bb47d32ed9e0e4ea1f875c81108beeb0fe4e25eb7411a8e46"
+    },
+    {
+      "filename": "readloops-greek.png",
+      "caption": "Greek practice passage before recording. No microphone or learner data used.",
+      "url": "http://127.0.0.1:8080/",
+      "sha256": "28ad70509da5eab72c103a8d08c05dd6af2fea49371faf6f0a57c99ac9ca3bc1"
+    },
+    {
+      "filename": "prometheus-targets.png",
+      "caption": "Prometheus scraping the live ReadLoops application and itself.",
+      "url": "http://127.0.0.1:9090/targets",
+      "sha256": "fb8409c19ccceaba16078e50ad09ac27e93448ad6a17572778a2e7f1c51f23b1"
+    }
+  ],
+  "viewport": {
+    "width": 1440,
+    "height": 1000
+  },
+  "device_scale_factor": 1,
+  "full_page": true
+}

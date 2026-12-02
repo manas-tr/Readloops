@@ -1,0 +1,118 @@
+{
+  "version": "0.12.0",
+  "verified_at": "2026-12-02T06:11:02.602188+00:00",
+  "scope": "Local Docker Compose deployment, Prometheus metrics and alerts, desktop README screenshots. No Kubernetes.",
+  "checks": {
+    "native_backend_tests_passed": 75,
+    "frontend_unit_tests_passed": 25,
+    "playwright_browser_tests_passed": 3,
+    "production_build": "passed",
+    "container_pip_check": "passed",
+    "prometheus_configuration": "passed",
+    "prometheus_alert_rule_tests": "passed",
+    "frozen_pilot_manifest_files_verified": 64,
+    "desktop_screenshots_inspected": 3,
+    "remaining_demonstration_sessions": 0
+  },
+  "docker_audio_integration": {
+    "verified_at": "2026-12-02T06:04:31.537054+00:00",
+    "checks": {
+      "health": true,
+      "frontend_served": true,
+      "restart_persistence": true,
+      "prometheus_target_up": true,
+      "metrics_ingested": true,
+      "no_session_ids_in_metrics": true,
+      "own_demo_sessions_removed": true
+    },
+    "languages": [
+      {
+        "language": "en",
+        "actual_inference": true,
+        "model": "Systran/faster-whisper-medium",
+        "audio_seconds": 10.56,
+        "end_to_end_seconds": 60.114701
+      },
+      {
+        "language": "el",
+        "actual_inference": true,
+        "model": "Systran/faster-whisper-medium",
+        "audio_seconds": 11.04,
+        "end_to_end_seconds": 31.386641
+      }
+    ],
+    "notice": "Local integration check with synthetic typed content or public FLEURS clips. Not learner outcomes or a new accuracy benchmark."
+  },
+  "screenshots": {
+    "captured_at": "2026-12-02T06:07:38.310Z",
+    "browser": "159.0.8154.6",
+    "tool": "Playwright, real rendered pages; no image compositing",
+    "captures": [
+      {
+        "filename": "readloops-english.png",
+        "caption": "English passage selection in the actual local container app.",
+        "url": "http://127.0.0.1:8080/",
+        "sha256": "462e7dde21e2218bb47d32ed9e0e4ea1f875c81108beeb0fe4e25eb7411a8e46"
+      },
+      {
+        "filename": "readloops-greek.png",
+        "caption": "Greek practice passage before recording. No microphone or learner data used.",
+        "url": "http://127.0.0.1:8080/",
+        "sha256": "28ad70509da5eab72c103a8d08c05dd6af2fea49371faf6f0a57c99ac9ca3bc1"
+      },
+      {
+        "filename": "prometheus-targets.png",
+        "caption": "Prometheus scraping the live ReadLoops application and itself.",
+        "url": "http://127.0.0.1:9090/targets",
+        "sha256": "fb8409c19ccceaba16078e50ad09ac27e93448ad6a17572778a2e7f1c51f23b1"
+      }
+    ],
+    "viewport": {
+      "width": 1440,
+      "height": 1000
+    },
+    "device_scale_factor": 1,
+    "full_page": true
+  },
+  "terminal_capture": {
+    "format": "actual text output",
+    "path": "reports/deployment-checks.txt",
+    "limitation": "Desktop window-capture tool could not initialize. No terminal screenshots were made."
+  },
+  "evidence_limits": [
+    "Two public FLEURS clips verify Docker inference and persistence, not learner accuracy or learning gains.",
+    "Latency values are single integration observations, not repeated benchmark estimates.",
+    "Human-reviewed calibration and independently reviewed pilot outcomes remain future evidence work.",
+    "Existing frozen pilot source and data were not modified. No microphone was used."
+  ],
+  "cost": "Free local tools and existing free model weights. No paid services or credit card.",
+  "git": "No commit, push, remote creation or publication performed.",
+  "source_sha256": {
+    "Dockerfile": "7819627bbb5ed78024e134ea34c1bf4cfccda99e124c4ff1fb90c01d82a37b38",
+    ".dockerignore": "c629cab0cbfe250ff41970f2badff3f9b5196d8f0714fe09f9289ee7c56fa79b",
+    "compose.yaml": "2e015836ef997172a02eadf876315ae3798e7155d242b198e2ebf84e094d8683",
+    "backend/main.py": "96e68f90b294895a98dbdfba4fb0d73a16b2dde1b8c2e3d27f760ddda9fc2588",
+    "backend/telemetry.py": "febcb5d65cc8b01637c419ffaf1848fe6090d512516169cb0f979378e3807119",
+    "backend/prepare_container_models.py": "a56c0c20c45b6f0acc378e3b6d846625daf433abff849f34e09e82a93da32e98",
+    "backend/requirements.lock.txt": "f2564a98ff87b369b4a4deaf01f72c19d9849a5595fd84c36777896c53368943",
+    "backend/requirements.txt": "f5640aa6a7718d5ffa7cad335dbecc412b114494b8dfd93dc157423f00b679bc",
+    "backend/tests/test_telemetry.py": "3f3e2ea810108c2e0f4603e19e5d7dc3e59a9afe32e06eae88f03f5f876865c1",
+    "backend/tests/test_container_models.py": "cb8b583b118364ca558ea9450cfdba6468f9dc6398b7adee43eefeb6eb159db7",
+    "frontend/package.json": "d3648cac6519b9ecbc0e1c6a4ade4ebb3f368786759e21edfc6f0f8acf4b7c0d",
+    "frontend/package-lock.json": "faa2fbd5c2e85eb8b80ee4c37a895e37dec0a918fee431b0be18bafd86d03bc5",
+    "frontend/vite.config.js": "d63fc68c7416b45cd0461bb6dd6cb464a6efc978fc966046f307412697c8f178",
+    "frontend/src/styles.css": "418f4cc93b8be71e8c845a4c1d42e0556890880827e32ac10604159f6fa59e3d",
+    "frontend/playwright.config.js": "754d0ecf169d74493a9ed65e618ae06e1b0cbd70706099a774e8db6b38dbc8b1",
+    "frontend/e2e/reading.spec.js": "83dc8dbd2809f297f68603df4586bc2413935e8bf8df6e707d4b83f4bced857d",
+    "frontend/scripts/capture-release.mjs": "a322a4b6cd29e7760b6dfbd4ae0879a073fc8f16cbd063221145bcafdd769ffd",
+    "monitoring/prometheus.yml": "627cc2ad38c4c02e0c457200d936af9dee9920326a4861722932fc59473fa0fb",
+    "monitoring/alerts.yml": "68d2ae464fad5a86d879eec496db543b978699812b9eb80eb286241467bb01aa",
+    "monitoring/alerts.test.yml": "abb668d6540d5b051143ba99caf4f957d339ccd7b8a5a81880ce8e7911baebef",
+    "scripts/verify-docker.py": "7943ec4d936d76964c532385dd90f25c2d513baba3dd3ad627ecfba1efa9d1db",
+    "README.md": "167308b0d3cddc22c4d0a3a44598a40b5052af5286e6bc9d37499510fa4a39c9",
+    "THIRD_PARTY_NOTICES.md": "6c916f425bfe1adaea6efb6223b1985036f39b36ebf27a375722916bfa794074",
+    "docs/screenshots/manifest.json": "6f2a7d5f2accab0bfc2ceed03df862756b8c3a09abace05b42a991ad6770dab1",
+    "reports/deployment-checks.txt": "288e55bb08cad4a04bfbfb03a7db86aacd0a4b64ba59b766a87dde6a6865c55a",
+    "reports/docker-verification.json": "29bb4bd5cbf22e2b64b6a6d85db6326cda3c2ecc750f922c498209a00982119d"
+  }
+}
