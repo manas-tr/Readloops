@@ -59,18 +59,13 @@ class SessionTests(unittest.TestCase):
             self.assertEqual(self.client.post('/api/compare', json={'passage_id': PASSAGES[0]['id'], 'transcript': text}).status_code, 422)
         self.assertEqual(self.client.post('/api/exercise', json={'passage_id': PASSAGES[0]['id'], 'choice': 99}).status_code, 422)
 
-    def test_transcription_errors_and_language(self):
-        self.assertEqual(self.client.post('/api/transcribe?language=en', content=b'').status_code, 422)
+    def test_synchronous_inference_is_retired(self):
         self.assertEqual(self.client.post('/api/transcribe?language=fr', content=b'audio').status_code, 422)
-        with patch('main.MAX_BYTES', 3):
-            self.assertEqual(self.client.post('/api/transcribe?language=en', content=b'1234').status_code, 413)
-        with patch('main.transcribe', side_effect=SpeechError('Model missing', 503)):
-            self.assertEqual(self.client.post('/api/transcribe?language=el', content=b'audio').status_code, 503)
         for language in ('en', 'el'):
-            with patch('main.transcribe', return_value={'text': 'test', 'language': language}) as infer:
+            with patch('main.transcribe') as infer:
                 response = self.client.post(f'/api/transcribe?language={language}', content=b'audio')
-                self.assertEqual(response.status_code, 200)
-                infer.assert_called_once_with(b'audio', language)
+                self.assertEqual(response.status_code, 410)
+                infer.assert_not_called()
 
 
 class ScoringTests(unittest.TestCase):

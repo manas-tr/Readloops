@@ -62,8 +62,11 @@ class PilotTests(unittest.TestCase):
         self.assertEqual(uploaded.status_code, 200, uploaded.text)
         row = uploaded.json()
         text = BY_ID[step['passage_id']]['text']
-        with patch('sessions.transcribe', return_value={'text': text, 'language': person['language'], 'model': 'synthetic-test-only'}):
-            self.assertEqual(self.client.post(f"/api/sessions/{row['id']}/transcribe").status_code, 200)
+        from jobs import claim, publish
+        queued = self.client.post(f"/api/sessions/{row['id']}/jobs")
+        self.assertEqual(queued.status_code, 202)
+        identifier, token = claim('pilot-test-worker')
+        self.assertTrue(publish(identifier, token, {'text': text, 'language': person['language'], 'model': 'synthetic-test-only'}))
         body = {'revision': row['revision'], 'write_id': str(uuid4()), 'draft': {**row['draft'], 'step': 1, 'source': 'speech', 'transcript': text, 'transcript_reviewed': True, 'compared': True}}
         self.assertEqual(self.client.put(f"/api/sessions/{row['id']}", json=body).status_code, 200)
         assigned = self.client.post(f"/api/sessions/{row['id']}/exercise")

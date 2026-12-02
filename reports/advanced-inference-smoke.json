@@ -1,0 +1,29 @@
+{
+  "kind": "public-audio-integration-smoke",
+  "languages": [
+    {
+      "language": "en",
+      "completed": true,
+      "attempts": 2,
+      "crash_recovered": true,
+      "audio_seconds": 10.56,
+      "processing_seconds": 15.075,
+      "end_to_end_seconds": 19.140983,
+      "model": "Systran/faster-whisper-medium",
+      "review_required": true
+    },
+    {
+      "language": "el",
+      "completed": true,
+      "attempts": 1,
+      "crash_recovered": false,
+      "audio_seconds": 11.04,
+      "processing_seconds": 25.135,
+      "end_to_end_seconds": 27.598568,
+      "model": "Systran/faster-whisper-medium",
+      "review_required": true
+    }
+  ],
+  "real_cancellation": true,
+  "notice": "Two public clips only. Tests queue recovery, cancellation and actual CPU inference; not an accuracy benchmark or evidence of learner benefit."
+}

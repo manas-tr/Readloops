@@ -79,6 +79,8 @@ def main():
 
 if __name__ == '__main__':
     try:
+        from pilot_compat import dispatch
+        dispatch()
         main()
     except (ValueError, OSError) as exc:
         raise SystemExit(str(exc))

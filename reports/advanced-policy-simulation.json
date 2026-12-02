@@ -1,0 +1,270 @@
+{
+  "synthetic": true,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "steps": 400,
+  "notice": "Known artificial reward function, one-step delayed reward. Checks algorithms only. Not evidence of reading improvement, language performance or superiority on learners.",
+  "languages": {
+    "en": {
+      "fixed": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 1.38,
+          "mean_observed_reward": 0.644
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 3.2000000000000015,
+          "mean_observed_reward": 0.65
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 4.879999999999999,
+          "mean_observed_reward": 0.664
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 6.479999999999994,
+          "mean_observed_reward": 0.6729999999999999
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 8.079999999999988,
+          "mean_observed_reward": 0.6768
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 9.95999999999998,
+          "mean_observed_reward": 0.6853333333333333
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 11.719999999999974,
+          "mean_observed_reward": 0.6811428571428572
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 13.419999999999968,
+          "mean_observed_reward": 0.6835
+        }
+      ],
+      "epsilon": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 17.919999999999998,
+          "mean_observed_reward": 0.28800000000000003
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 35.28000000000001,
+          "mean_observed_reward": 0.33999999999999997
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 52.379999999999995,
+          "mean_observed_reward": 0.3546666666666667
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 68.52000000000001,
+          "mean_observed_reward": 0.359
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 85.33999999999999,
+          "mean_observed_reward": 0.3744
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 103.29999999999995,
+          "mean_observed_reward": 0.378
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 121.75999999999995,
+          "mean_observed_reward": 0.372
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 139.8599999999999,
+          "mean_observed_reward": 0.373
+        }
+      ],
+      "linucb": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 13.079999999999998,
+          "mean_observed_reward": 0.40800000000000003
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 21.119999999999997,
+          "mean_observed_reward": 0.49799999999999994
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 27.0,
+          "mean_observed_reward": 0.5413333333333332
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 31.100000000000012,
+          "mean_observed_reward": 0.5660000000000001
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 35.180000000000014,
+          "mean_observed_reward": 0.5856000000000001
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 39.00000000000002,
+          "mean_observed_reward": 0.6006666666666667
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 43.38000000000003,
+          "mean_observed_reward": 0.6011428571428572
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 47.000000000000036,
+          "mean_observed_reward": 0.6075
+        }
+      ]
+    },
+    "el": {
+      "fixed": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 1.4,
+          "mean_observed_reward": 0.748
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 3.000000000000001,
+          "mean_observed_reward": 0.706
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 4.6,
+          "mean_observed_reward": 0.7
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 6.419999999999993,
+          "mean_observed_reward": 0.699
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 8.279999999999987,
+          "mean_observed_reward": 0.6943999999999999
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 9.699999999999982,
+          "mean_observed_reward": 0.694
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 11.419999999999977,
+          "mean_observed_reward": 0.685142857142857
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 13.299999999999969,
+          "mean_observed_reward": 0.6855
+        }
+      ],
+      "epsilon": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 15.779999999999998,
+          "mean_observed_reward": 0.40800000000000003
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 33.40000000000001,
+          "mean_observed_reward": 0.38999999999999996
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 50.660000000000025,
+          "mean_observed_reward": 0.4
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 68.08000000000001,
+          "mean_observed_reward": 0.391
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 84.67999999999995,
+          "mean_observed_reward": 0.3888
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 101.99999999999991,
+          "mean_observed_reward": 0.388
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 119.13999999999987,
+          "mean_observed_reward": 0.3834285714285714
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 137.15999999999983,
+          "mean_observed_reward": 0.3805
+        }
+      ],
+      "linucb": [
+        {
+          "step": 50,
+          "mean_cumulative_expected_regret": 11.739999999999998,
+          "mean_observed_reward": 0.504
+        },
+        {
+          "step": 100,
+          "mean_cumulative_expected_regret": 19.56,
+          "mean_observed_reward": 0.532
+        },
+        {
+          "step": 150,
+          "mean_cumulative_expected_regret": 24.320000000000004,
+          "mean_observed_reward": 0.5640000000000001
+        },
+        {
+          "step": 200,
+          "mean_cumulative_expected_regret": 28.180000000000007,
+          "mean_observed_reward": 0.588
+        },
+        {
+          "step": 250,
+          "mean_cumulative_expected_regret": 32.44000000000001,
+          "mean_observed_reward": 0.5928000000000001
+        },
+        {
+          "step": 300,
+          "mean_cumulative_expected_regret": 36.92000000000002,
+          "mean_observed_reward": 0.5973333333333333
+        },
+        {
+          "step": 350,
+          "mean_cumulative_expected_regret": 39.82000000000002,
+          "mean_observed_reward": 0.5982857142857142
+        },
+        {
+          "step": 400,
+          "mean_cumulative_expected_regret": 43.36000000000003,
+          "mean_observed_reward": 0.6060000000000001
+        }
+      ]
+    }
+  }
+}

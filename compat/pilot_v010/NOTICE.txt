@@ -1,0 +1,19 @@
+Immutable ReadLoops 0.10 pilot compatibility snapshot.
+
+An existing enrolled participant has this runtime's configuration hash:
+56e7c2472c21e69eb62dff221bb88f1b0d49e06af75e40925bf43b8e34fce107
+
+Source and built frontend were recovered from the independently installed clean
+validation copy prepared on 2026-12-01. Backend implementation bytes match the
+stored cohort configuration exactly. manifest.json records every retained file.
+No participant identifiers, recordings, transcripts, outcomes or consent records
+are included. No model weights or installed packages are duplicated.
+
+Do not edit this snapshot. The main pilot CLI dispatches existing cohorts here
+and uses the original consent, fixed/adaptive policy and synchronous inference.
+The 0.11 personal/experimental application uses the new durable job system.
+Serve this frozen frontend from the pilot backend at http://127.0.0.1:8000.
+
+The original source and bundled font license terms remain applicable. See the
+project LICENSE and THIRD_PARTY_NOTICES.md. The frontend source and exact package
+locks are retained beside its build so the historical version is inspectable.

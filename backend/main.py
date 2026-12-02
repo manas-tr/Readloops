@@ -1,5 +1,8 @@
 """Local reading sessions, language-specific comparison, and private audio inference."""
 from typing import Literal
+from contextlib import asynccontextmanager
+from jobs import router as jobs_router, Supervisor
+from lab import router as lab_router
 from sessions import router
 from database import engine
 from sqlalchemy.exc import SQLAlchemyError
@@ -12,8 +15,22 @@ from scoring import align, tokenize
 from speech import MAX_BYTES, SpeechError, model_status, transcribe
 from pilot_runtime import participant, status as pilot_status, guard_passage
 
-app = FastAPI(title="ReadLoops", version="0.10.0")
+@asynccontextmanager
+async def lifespan(app):
+    engine()
+    worker = Supervisor()
+    app.state.inference_worker = worker
+    worker.start()
+    try:
+        yield
+    finally:
+        await run_in_threadpool(worker.stop)
+
+
+app = FastAPI(title="ReadLoops", version="0.11.0", lifespan=lifespan)
 app.include_router(router)
+app.include_router(jobs_router)
+app.include_router(lab_router)
 
 
 @app.middleware('http')
@@ -86,17 +103,6 @@ def check_answer(body: AnswerRequest):
     return {"correct": body.choice == exercise["answer"], "answer": exercise["answer"], "explanation": exercise["explanation"]}
 
 
-@app.post("/api/transcribe")
+@app.post("/api/transcribe", deprecated=True)
 async def transcribe_audio(request: Request, language: Language):
-    # Raw binary upload avoids retaining multipart audio on disk.
-    data = bytearray()
-    async for chunk in request.stream():
-        if len(data) + len(chunk) > MAX_BYTES:
-            raise HTTPException(413, "Audio must be smaller than 12 MB.")
-        data.extend(chunk)
-    if not data:
-        raise HTTPException(422, "Choose or record some audio first.")
-    try:
-        return await run_in_threadpool(transcribe, bytes(data), language)
-    except SpeechError as exc:
-        raise HTTPException(exc.status, str(exc)) from exc
+    raise HTTPException(410, 'Save audio to a session and POST /api/sessions/{id}/jobs. Synchronous inference has been replaced by durable jobs.')

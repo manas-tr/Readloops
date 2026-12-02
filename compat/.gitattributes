@@ -1,0 +1,2 @@
+# Frozen cohort fingerprints depend on exact historical bytes, on every OS.
+pilot_v010/** -text

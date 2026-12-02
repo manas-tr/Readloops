@@ -120,7 +120,7 @@ def transcribe(data, language):
             raise SpeechError("No speech was detected. Listen to the recording and try again.")
         if any(segment.avg_logprob < -1.0 or segment.no_speech_prob > .6 or segment.compression_ratio > 2.4 for segment in segments):
             warnings.append("Some words may be unreliable. Check the transcript against the recording or continue without word comparison.")
-        return {"text": text, "language": language, "audio_seconds": round(len(audio) / SAMPLE_RATE, 2), "processing_seconds": round(perf_counter() - started, 2), "model": MODEL_ID, "pipeline": PIPELINE_VERSION, "warnings": warnings, "input_gain": round(gain, 3), "review_required": True, "notice": "Check this transcript against your recording before comparing words. Model confidence cannot establish a reading or pronunciation mistake."}
+        return {"quality": {"min_avg_logprob": min(s.avg_logprob for s in segments), "max_no_speech": max(s.no_speech_prob for s in segments), "max_compression": max(s.compression_ratio for s in segments)}, "text": text, "language": language, "audio_seconds": round(len(audio) / SAMPLE_RATE, 2), "processing_seconds": round(perf_counter() - started, 2), "model": MODEL_ID, "pipeline": PIPELINE_VERSION, "warnings": warnings, "input_gain": round(gain, 3), "review_required": True, "notice": "Check this transcript against your recording before comparing words. Model confidence cannot establish a reading or pronunciation mistake."}
     except SpeechError:
         raise
     except Exception as exc:

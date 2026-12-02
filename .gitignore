@@ -27,3 +27,7 @@ Thumbs.db
 # Local model weights and verification audio
 models/
 verification-audio/
+
+# Immutable public frontend required by an existing frozen pilot cohort
+!compat/pilot_v010/frontend/dist/
+!compat/pilot_v010/frontend/dist/**

@@ -3,6 +3,7 @@ import { Icon } from './Icons.jsx'
 import { api, postJson } from './api.js'
 import { useDraft, initialDraft } from './useDraft.js'
 import { useRecorder } from './useRecorder.js'
+import { useInferenceJob } from './useInferenceJob.js'
 
 const STEPS = ['Read', 'Review', 'Exercise', 'Finish']
 const differenceLabels = { skipped: 'Possibly skipped', changed: 'Possibly changed', added: 'Possible extra word' }
@@ -30,6 +31,7 @@ export function Session({ passage, savedSession, onFinish, onLeave, pilot = fals
   const [speechInfo, setSpeechInfo] = useState(null)
   const [confirmLeave, setConfirmLeave] = useState(false)
   const recorder = useRecorder()
+  const inference = useInferenceJob(savedSession.id, !assigned && (savedSession.has_audio || Boolean(recorder.blob)))
   const task = useRef(null)
   const mounted = useRef(true)
   const heading = useRef(null)
@@ -74,6 +76,7 @@ export function Session({ passage, savedSession, onFinish, onLeave, pilot = fals
       } else await persistence.flush()
       const saved = await api(`/sessions/${savedSession.id}/audio`, { method: 'PUT', body: blob, headers: { 'Content-Type': blob.type || 'application/octet-stream', 'If-Match': String(persistence.getRevision()) } })
       persistence.adopt(saved)
+      inference.refresh()
     } catch (failure) { setAudioError(failure.message); throw failure }
     finally { if (mounted.current) setAudioBusy(false) }
   }
@@ -112,18 +115,21 @@ export function Session({ passage, savedSession, onFinish, onLeave, pilot = fals
   }
 
   function transcribe() {
-    run('Transcribing on your computer...', async signal => {
+    run('Queueing transcription...', async () => {
       await saveRecording(recorder.blob)
-      const result = await api(`/sessions/${savedSession.id}/transcribe`, { method: 'POST', timeoutMs: 300000, signal })
+      await inference.start()
+    })
+  }
+
+  function useTranscript() {
+    const result = inference.job?.result
+    if (!result) return
+    run('Saving transcript...', async () => {
+      const next = { step: 1, transcript: result.text, source: 'speech', transcript_reviewed: false, compared: false, dismissed: [] }
+      await persistence.flush(next)
       if (!mounted.current) return
-      setText(result.text)
-      setCompared(false)
-      setSource('speech')
-      setReviewed(false)
-      setSpeechInfo(result)
-      setComparison(null)
-      setDismissed({})
-      setStep(1)
+      setText(result.text); setCompared(false); setSource('speech'); setReviewed(false)
+      setSpeechInfo(result); setComparison(null); setDismissed({}); setStep(1)
     })
   }
 
@@ -179,6 +185,16 @@ export function Session({ passage, savedSession, onFinish, onLeave, pilot = fals
     {error && <p className="error-message" role="alert">{error}</p>}
     {busy && <div className="notice-box" role="status"><p>{busy}</p>{busy.startsWith('Transcribing') && <><p>The first request also loads the model. Keep this tab open.</p><button className="text-button" onClick={() => task.current?.abort()}>Cancel request</button></>}</div>}
 
+    {!assigned && inference.job && <section className="notice-box" aria-label="Transcription job">
+      <strong>Transcription: {inference.job.state}</strong>
+      {['queued', 'running'].includes(inference.job.state) && <><p>You can leave and resume from Progress. The backend keeps working.</p><button className="text-button" onClick={() => inference.cancel().catch(() => {})}>Cancel transcription</button></>}
+      {inference.job.error && <p>{inference.job.error}</p>}
+      {inference.job.retryable && <button className="secondary-button" onClick={() => inference.retry().catch(() => {})}>Retry transcription</button>}
+      {inference.job.state === 'completed' && <><p>Your transcript is ready. Using it replaces the current transcript and requires another review.</p><button className="primary-button" disabled={blocked} onClick={useTranscript}>Use saved transcript</button></>}
+      {inference.error && <p role="alert">{inference.error}</p>}
+    </section>}
+    {!inference.job && inference.error && <p className="error-message" role="alert">{inference.error}</p>}
+
     {step === 0 && <div className="reading-layout">
       <section className="reading-card"><div className="card-toolbar"><span className="passage-label">{passage.language === 'en' ? 'English' : 'Greek'} / {passage.split === 'evaluation' ? 'Unseen check' : 'Practice'}</span><div className="size-picker" role="group" aria-label="Text size"><button aria-label="Smaller text" disabled={size === 0} onClick={() => setSize(value => value - 1)}>A−</button><button aria-label="Larger text" disabled={size === 2} onClick={() => setSize(value => value + 1)}>A+</button></div></div><article className={`passage text-size-${size}`} lang={passage.language}><div className="passage-meta"><span>{passage.category}</span></div><h1 className="passage-title" ref={heading} tabIndex={-1}>{passage.title}</h1><div className="page-rule" />{passage.text.split('\n\n').map(paragraph => <p key={paragraph}>{paragraph}</p>)}</article></section>
       <aside className="reading-aside"><section className="record-card"><h2>Read aloud</h2><p>Record up to two minutes. Audio and session drafts are saved on this computer for recovery.</p><p className="recording-clock" role="status">{recorder.recording ? `Recording: ${recorder.seconds}s / 120s` : recorder.pending ? 'Waiting for microphone permission...' : 'Microphone off'}</p>
@@ -196,14 +212,16 @@ export function Session({ passage, savedSession, onFinish, onLeave, pilot = fals
       <label className="field-label" htmlFor="transcript">{source.startsWith('speech') ? 'Your transcript' : 'Optional: type the words you actually read'}</label>
       <textarea id="transcript" lang={passage.language} value={text} maxLength={6000} disabled={blocked} onChange={event => updateText(event.target.value)} rows={6} placeholder={passage.language === 'en' ? 'Type or correct your transcript here.' : 'Γράψτε ή διορθώστε το κείμενο εδώ.'} />
       {speechInfo && <p className="small-note">Audio: {speechInfo.audio_seconds}s. Local transcription: {speechInfo.processing_seconds}s. {source === 'speech-edited' ? 'Transcript edited by you.' : ''}</p>}
+      {speechInfo?.selective_feedback && <p className="small-note">{speechInfo.selective_feedback.withheld} automatic suggestions withheld because confidence was not validated or was below its threshold. Reviewing your transcript still enables a full word comparison.</p>}
+      {source === 'speech' && speechInfo?.selective_feedback?.suggestions?.length > 0 && <details><summary>Automatic suggestions to check</summary><p>{speechInfo.selective_feedback.notice}</p><ul>{speechInfo.selective_feedback.suggestions.map(item => <li key={item.id}><span lang={passage.language}>Passage: {item.expected || '(none)'} / Transcript: {item.heard || '(none)'}</span>. Correct the transcript above if this suggestion is wrong.</li>)}</ul></details>}
       {speechInfo?.warnings?.map(message => <p className="notice-box" key={message} role="status">{message}</p>)}
-      {(source.startsWith('speech') || pilot) && <label className="review-confirmation"><input type="checkbox" checked={reviewed} disabled={blocked} onChange={event => { setReviewed(event.target.checked); setCompared(false); setComparison(null); setDismissed({}) }} /> I checked the transcript against my recording. It matches the words I actually said.</label>}
+      {(source.startsWith('speech') || pilot || savedSession.mode?.startsWith('learning-')) && <label className="review-confirmation"><input type="checkbox" checked={reviewed} disabled={blocked} onChange={event => { setReviewed(event.target.checked); setCompared(false); setComparison(null); setDismissed({}) }} /> I checked the transcript against my recording. It matches the words I actually said.</label>}
       <button className="secondary-button" disabled={!text.trim() || blocked || (source.startsWith('speech') && !reviewed)} onClick={compare}>{comparison ? 'Compare again' : 'Compare words'}</button>
       {comparison && <div className="comparison"><h2>{comparison.differences.length ? 'Possible differences' : 'No word differences found'}</h2><p>{comparison.notice}</p><p className="small-note">{comparison.normalization}</p><ul className="difference-list">{comparison.differences.map(item => <li key={item.id} className={dismissed[item.id] ? 'dismissed' : ''}><div><strong>{differenceLabels[item.kind]}</strong><span lang={passage.language}>Passage: {item.expected || '(none)'} / Transcript: {item.heard || '(none)'}</span>{item.reference_index !== null && <small>Passage word {item.reference_index + 1}</small>}</div><label><input type="checkbox" checked={Boolean(dismissed[item.id])} onChange={event => setDismissed(value => ({ ...value, [item.id]: event.target.checked }))} /> Dismiss suggestion</label></li>)}</ul>{comparison.differences.length > 0 && <p>{kept} suggestions kept for review. These are not confirmed reading errors.</p>}</div>}
       <div className="button-row"><button className="secondary-button" disabled={blocked} onClick={() => { setStep(0); setError('') }}>Back to reading</button>{comparison ? <button className="primary-button" disabled={blocked} onClick={() => continueToExercise(false)}>Continue to exercise</button> : <button className="primary-button" disabled={blocked} onClick={() => continueToExercise(true)}>Continue without word comparison</button>}</div>
     </section>}
 
-    {step === 2 && <section className="flow-card"><h1 ref={heading} tabIndex={-1}>A quick exercise</h1><p className="muted">Choose the answer that matches the passage.</p><fieldset className="exercise" lang={passage.language}><legend>{exercise.question}</legend>{exercise.options.map((option, index) => <label className={`answer-option ${choice === index ? 'chosen' : ''}`} key={option}><input type="radio" name="answer" value={index} checked={choice === index} disabled={Boolean(answer) || blocked} onChange={() => setChoice(index)} />{option}</label>)}</fieldset>
+    {step === 2 && <section className="flow-card"><h1 ref={heading} tabIndex={-1}>A quick exercise</h1><p className="muted">Choose the answer that matches the passage.</p>{exercise.support_text && <div className="notice-box" lang={passage.language}><strong>Reading support</strong><p>{exercise.support_text}</p></div>}<fieldset className="exercise" lang={passage.language}><legend>{exercise.question}</legend>{exercise.options.map((option, index) => <label className={`answer-option ${choice === index ? 'chosen' : ''}`} key={option}><input type="radio" name="answer" value={index} checked={choice === index} disabled={Boolean(answer) || blocked} onChange={() => setChoice(index)} />{option}</label>)}</fieldset>
       {!answer ? <button className="primary-button" disabled={choice === null || blocked} onClick={checkAnswer}>Check answer</button> : <><div className={`answer-feedback ${answer.correct ? 'correct' : ''}`} role="status"><h2>{answer.correct ? 'That’s right.' : 'Let’s check the passage.'}</h2><p lang={passage.language}>{answer.explanation}</p></div><button className="primary-button" disabled={blocked} onClick={finish}>Finish session</button></>}
     </section>}
 

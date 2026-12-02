@@ -16,6 +16,9 @@ from database import ReadingSession, Recording, SpeechObservation, engine, trans
 from pilot_runtime import guard_create, guard_review, participant
 from exercises import exercise_for, public_exercise
 from policy import select_exercise
+from learning import MODES, choose
+from database import LearningReward
+from jobs import invalidate
 
 router = APIRouter(prefix='/api')
 
@@ -46,7 +49,7 @@ class Draft(BaseModel):
 class CreateRequest(BaseModel):
     id: UUID
     passage_id: str
-    mode: Literal['fixed', 'adaptive', 'comparison'] = 'fixed'
+    mode: Literal['fixed', 'adaptive', 'comparison', 'learning-fixed', 'learning-epsilon', 'learning-linucb', 'learning-comparison'] = 'fixed'
 
 
 class SaveRequest(BaseModel):
@@ -175,6 +178,7 @@ def store_audio(identifier, data, content_type, revision):
             raise HTTPException(409, 'This session changed in another tab. Reopen it before replacing the recording.')
         if old and old.data == data:
             return serialize(row, True)
+        invalidate(db, identifier)
         observation = db.get(SpeechObservation, identifier)
         if observation:
             db.delete(observation)
@@ -213,29 +217,10 @@ def get_audio(identifier: str):
         return Response(recording.data, media_type=recording.content_type, headers={'Cache-Control': 'no-store', 'X-Content-Type-Options': 'nosniff'})
 
 
-@router.post('/sessions/{identifier}/transcribe')
+@router.post('/sessions/{identifier}/transcribe', status_code=202, deprecated=True)
 def transcribe_saved(identifier: str):
-    with Session(engine()) as db:
-        row = load(db, identifier)
-        if row.status != 'active' or row.decision:
-            raise HTTPException(409, 'Transcription is available before the exercise is selected.')
-        recording = db.get(Recording, identifier)
-        if recording is None:
-            raise HTTPException(422, 'Save the recording before transcribing.')
-        language, data = row.language, recording.data
-    try:
-        result = transcribe(data, language)
-        if participant() is not None:
-            with transaction() as db:
-                row = load(db, identifier)
-                current = db.get(Recording, identifier)
-                if row.status != 'active' or row.decision or current is None or current.data != data:
-                    raise HTTPException(409, 'The recording or session changed during transcription. Reopen it before continuing.')
-                if db.get(SpeechObservation, identifier) is None:
-                    db.add(SpeechObservation(session_id=identifier, audio_sha256=hashlib.sha256(data).hexdigest(), payload=json.dumps(result, ensure_ascii=False)))
-        return result
-    except SpeechError as exc:
-        raise HTTPException(exc.status, str(exc)) from exc
+    from jobs import enqueue
+    return enqueue(identifier)
 
 
 @router.post('/sessions/{identifier}/exercise')
@@ -247,10 +232,16 @@ def assign_exercise(identifier: str):
         if row.status != 'active':
             raise HTTPException(409, 'This session is not active.')
         guard_review(db, row)
+        invalidate(db, identifier, active_only=True)
         history = [(json.loads(other.decision), json.loads(other.answer)) for other in db.exec(select(ReadingSession).where(ReadingSession.language == row.language, ReadingSession.split == 'practice')).all() if other.decision and other.answer]
         draft = json.loads(row.draft)
-        decision = select_exercise(row.selection_mode, row.language, draft, comparison_for(row), history, evaluation=row.split == 'evaluation')
+        if row.selection_mode in MODES and row.split == 'practice':
+            decision = choose(db, row, comparison_for(row))
+        else:
+            decision = select_exercise(row.selection_mode, row.language, draft, comparison_for(row), history, evaluation=row.split == 'evaluation')
         decision['exercise_snapshot'] = exercise_for(row.passage_id, decision['action'])
+        if decision.get('support_level') == 'supported':
+            decision['exercise_snapshot']['support_text'] = BY_ID[row.passage_id]['text']
         row.decision = json.dumps(decision)
         draft['step'] = 2
         row.draft = json.dumps(draft)
@@ -303,6 +294,10 @@ def delete_session(identifier: str):
         raise HTTPException(409, 'Pilot readings cannot be reset individually. You can stop now or ask the organiser to withdraw your whole participant record.')
     with transaction() as db:
         row = load(db, identifier)
+        invalidate(db, identifier, delete=True)
+        for reward in db.exec(select(LearningReward).where((LearningReward.decision_id == identifier) | (LearningReward.outcome_id == identifier))).all():
+            db.delete(reward)
+        db.flush()
         observation = db.get(SpeechObservation, identifier)
         if observation:
             db.delete(observation)

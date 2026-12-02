@@ -43,6 +43,39 @@ class SpeechObservation(SQLModel, table=True):
     created_at: str = Field(default_factory=now)
 
 
+class LearningReward(SQLModel, table=True):
+    decision_id: str = Field(primary_key=True, foreign_key='readingsession.id')
+    outcome_id: str = Field(unique=True, foreign_key='readingsession.id')
+    language: str = Field(index=True)
+    reward: float
+    before_rate: float
+    after_rate: float
+    created_at: str = Field(default_factory=now)
+
+
+class InferenceJob(SQLModel, table=True):
+    id: str = Field(primary_key=True)
+    session_id: str = Field(index=True, foreign_key='readingsession.id')
+    fingerprint: str = Field(unique=True)
+    audio_sha256: str
+    config: str
+    state: str = Field(default='queued', index=True)
+    attempts: int = 0
+    token: str = ''
+    lease_until: float = 0
+    result: str | None = None
+    error: str | None = None
+    created_at: str = Field(default_factory=now)
+    started_at: str | None = None
+    finished_at: str | None = None
+
+
+class WorkerLease(SQLModel, table=True):
+    id: str = Field(default='cpu', primary_key=True)
+    owner: str = ''
+    lease_until: float = 0
+
+
 def database_path():
     return Path(os.environ.get('READLOOPS_DB', str(Path(__file__).resolve().parents[1] / 'data' / 'readloops.sqlite3'))).resolve()
 
@@ -59,13 +92,13 @@ def _engine(path):
 
     with engine.connect() as connection:
         version = connection.exec_driver_sql('PRAGMA user_version').scalar()
-        if version not in (0, 1):
+        if version not in (0, 1, 2):
             raise RuntimeError('Unsupported database version. Keep the database and restore a compatible app or backup.')
         connection.exec_driver_sql('PRAGMA journal_mode=WAL')
         connection.commit()
     SQLModel.metadata.create_all(engine)
     with engine.begin() as connection:
-        connection.exec_driver_sql('PRAGMA user_version=1')
+        connection.exec_driver_sql('PRAGMA user_version=2')
     return engine
 
 

@@ -1,0 +1,15 @@
+.save-status { color: #74647b; font-size: 13px; margin-bottom: 18px; }
+.review-confirmation { display: flex; align-items: flex-start; gap: 12px; padding: 16px; margin: 18px 0; border: 1px solid #e4d7e7; border-radius: 12px; background: #fff7fb; line-height: 1.5; cursor: pointer; }
+.review-confirmation input { flex: 0 0 auto; width: 19px; height: 19px; margin-top: 3px; accent-color: #9b3977; }
+.policy-choice { margin: 0 0 24px; display: grid; grid-template-columns: auto minmax(180px, 260px); gap: 12px 18px; align-items: center; }
+.policy-choice label { font-weight: 800; }
+.policy-choice p { grid-column: 1 / -1; }
+.policy-choice select { appearance: none; font: inherit; font-weight: 700; color: #6e5479; border: 2px solid #e4d7e7; border-radius: 12px; padding: 11px 35px 11px 13px; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='10' viewBox='0 0 14 10'%3E%3Cpath d='m2 2 5 5 5-5' fill='none' stroke='%2374657c' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center; }
+.policy-choice select:focus-visible { outline: 3px solid #277ec2; outline-offset: 3px; }
+.report-table { width: 100%; overflow-x: auto; margin: 25px 0; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; text-align: left; }
+th, td { padding: 14px 10px; border-bottom: 1px solid #e9e0eb; }
+thead { background: #fff2f9; }
+.result-list strong { overflow-wrap: anywhere; }
+.setup-note code { display: block; padding: 12px; background: #f7f4f9; font-size: 13px; border-radius: 9px; }
+@media (max-width: 520px) { .policy-choice { grid-template-columns: 1fr; } }

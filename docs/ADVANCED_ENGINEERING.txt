@@ -1,0 +1,326 @@
+READLOOPS 0.11: RL, INFERENCE AND EVALUATION
+
+Project: C:\Users\manas\Downloads\Projects_ML\Inference\ReadLoops
+All required execution is local and free. React remains JavaScript. No account,
+credit card, cloud API, rented GPU, Docker, Kubernetes or Prometheus is required.
+README.md is intentionally empty. This file documents the engineering release.
+
+START IN VS CODE
+
+Open two PowerShell terminals in the project directory.
+
+Terminal 1:
+  Set-Location 'C:\Users\manas\Downloads\Projects_ML\Inference\ReadLoops'
+  powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+
+Terminal 2:
+  Set-Location 'C:\Users\manas\Downloads\Projects_ML\Inference\ReadLoops'
+  powershell -ExecutionPolicy Bypass -File .\scripts\start-frontend.ps1
+
+Open the local URL printed by Vite. Restart an older backend after upgrading.
+The backend starts the inference supervisor automatically. Keep that terminal
+running while jobs execute. Leaving the reading page does not cancel a job.
+The model process runs with CPU INT8 and at most four inference threads.
+
+TRY THE NEW FLOW
+
+1. Choose English or Greek and Practice.
+2. Exercise selection: Reading outcome: randomized comparison.
+3. Read, save audio, and click Transcribe recording. A persisted job is queued.
+4. You may leave and resume from Progress. When completed, click Use saved
+   transcript. This explicit action replaces current text and saves the result.
+5. Replay the recording, correct the text, then check the review confirmation.
+   Compare words, finish the exercise, and finish the session.
+6. Read the OTHER practice passage in the same language. Review and compare
+   its transcript. Choosing its exercise attaches the delayed outcome to the
+   earlier intervention. Merely answering the earlier exercise gives no reward.
+7. Experiments shows decisions, observed/missing rewards, OPE diagnostics,
+   process state, inference latency and calibration status for this language.
+
+The original fixed/adaptive/comparison choices remain available for the original
+pilot. Experimental learning modes are distinct and excluded from that pilot.
+
+WHAT WAS IMPLEMENTED
+
+1. Contextual bandit with delayed outcomes
+
+File: backend\learning.py
+choose() freezes the context, distributions and exercise intervention in the
+session transaction. It selects among comprehension, cloze and ordering, each
+with supported or independent reading. Supported exercises display the passage
+beside the question. These are support levels, not empirically calibrated
+difficulty levels. The authored exercise answer stays on the server.
+
+features() uses eight numbers known before selection: bias, reviewed difference
+rate, kept omission/addition rates, available reward history size, recent reward,
+passage length and whether a reviewed comparison exists. Languages never pool.
+
+action_distribution() implements:
+  fixed: omissions -> cloze, additions -> order, otherwise comprehension;
+         supported reference is always available.
+  epsilon: smoothed action means with 20% exploration.
+  linucb: separate ridge matrix A and reward vector b for each action.
+          score = x^T A^-1 b + 0.5 * sqrt(x^T A^-1 x).
+          20% uniform exploration guarantees positive action support.
+Ties split the exploit mass equally. Linear systems use numpy.linalg.solve.
+
+Randomized comparison chooses an algorithm uniformly, then its action. Logs
+include conditional action probabilities, algorithm probability and the exact
+marginal action distribution averaged over all three algorithms. OPE uses that
+marginal distribution. Selected action, feature schema, policy version and
+support level are persisted with the immutable exercise snapshot.
+
+settle_previous() runs before the next intervention. The immediately preceding
+practice session must be completed, use this policy version, and have a different
+passage in the same language. Both transcripts must be explicitly reviewed and
+compared, with no more than 14 days between completion and outcome observation.
+The bounded proxy is:
+  reward = 0.5 + 0.5 * (previous clipped difference rate - next clipped rate).
+Zero change is 0.5. Missing outcomes remain missing. A database primary key
+prevents duplicate rewards, and each later outcome can reward at most one
+earlier decision. Deleting either session removes the linked reward.
+
+This is a noisy next-reading proxy. Passages are not psychometrically matched,
+the same small practice bank repeats, and learner-reviewed text is not an
+independent expert annotation. Do not call this demonstrated learning gain.
+Unseen final assessments never train this policy. Multi-step curriculum RL is
+not claimed; this is a contextual bandit with delayed feedback.
+
+2. Offline policy evaluation
+
+File: backend\ope.py
+evaluate() computes IPS, self-normalized IPS and doubly robust value estimates.
+crossfit() fits ridge reward models on OTHER learner clusters for each held-out
+learner. With only one learner, doubly robust estimates are withheld.
+Diagnostics include action support, missing rewards, effective sample size,
+maximum/p95 importance weights and IPS contribution variance. No weight clipping
+silently changes the target. Unsupported contexts cause estimates to be withheld.
+At least ten independent learners are required by our reporting rule for a
+participant-cluster bootstrap IPS interval. It remains descriptive.
+
+The Experiments screen uses a predeclared uniform six-action target. A deterministic
+fixed-only log cannot support this target. No data produces an empty result,
+not a perfect score. Export policy records downloads features and decisions,
+without audio or transcript. A personal database represents ONE learner, even
+after many sessions. Never relabel sessions as independent participants.
+
+For a predeclared fixed probability target, save a JSON object with these keys:
+  comprehension:supported, comprehension:independent,
+  cloze:supported, cloze:independent, order:supported, order:independent.
+Use nonnegative numbers summing to 1. Example command:
+  .\.venv\Scripts\python.exe backend\ope.py data\evaluation-en.json --target data\target-en.json --output data\ope-en.json
+
+For a frozen comparison of all three algorithms:
+  .\.venv\Scripts\python.exe backend\ope.py data\evaluation-en.json --training data\training-en.json --output data\comparison-en.json
+
+compare_policies() trains only on the supplied separate learners, freezes the
+policies and evaluates them on identical logged contexts. It refuses learner
+overlap, incompatible versions, duplicate decisions and mixed languages.
+Repeat with separate el files. Do not choose hyperparameters from evaluation
+results. If there are not enough authorized participants, this command cannot
+establish superiority. OPE estimates one-step value under logged context and
+observed-outcome distributions, not the effects of a whole adaptive curriculum.
+Outcome-dependent dropout can bias every estimator here.
+
+3. Adaptive local inference routing
+
+Files: backend\routing.py, backend\speech.py, backend\model_profiles.py
+configuration() fingerprints code, model revisions and the calibration artifact.
+transcribe() uses small only if a current language-specific routing calibration
+passes its held-out gate. Warnings or low estimated validity trigger medium.
+Without validated routing calibration, it goes directly to medium. Pilot work
+uses its pinned model and never silently switches to a faster model.
+
+The promotion check also replays paired held-out small/medium measurements. It includes the cost of both models for fallback, requires at least 20 independent test participants, an upper clustered-bootstrap WER increase of no more than one percentage point, and at least 5% lower estimated inference p95 than direct medium. Failing this check disables the fast route. This is a replay estimate, not measured queue latency. The full processing timer includes both attempted models and their loading.
+Jobs also record queue time and total time from submission to durable completion.
+Each job uses a fresh child process, so model startup is included. This trades
+some latency for clean cancellation, process isolation and predictable RAM use.
+The existing small and medium MIT models are reused; no new download is needed.
+No expected passage text is passed as an inference prompt.
+
+4. Durable inference
+
+Files: backend\jobs.py, backend\database.py, frontend\src\useInferenceJob.js
+enqueue() persists a fingerprint of session, audio checksum and inference config.
+Identical submissions return the same job. The queue holds at most four active
+jobs and one CPU inference process. Excess submissions return HTTP 429.
+claim() uses a SQLite write transaction and global worker lease to select FIFO.
+heartbeat() renews the worker and job leases. Every claim has a new fencing token.
+publish() atomically checks token, lease, session, audio and pilot consent before
+storing the result and the first original ASR observation. A stale worker cannot
+overwrite a newer recording or publish twice.
+
+Supervisor starts a Windows-spawned process, enforces a five-minute deadline,
+terminates cancellation and recovers crashed processes. A child watchdog exits
+when its lease disappears. Server crashes leave queued/running records that can
+be reclaimed after lease expiry. Automatic crash recovery is limited to three
+attempts; model/input failures require an explicit retry. Audio remains saved.
+State: queued -> running -> completed | failed | cancelled.
+
+The FastAPI lifespan starts/stops the supervisor. Database schema 1 upgrades
+additively to schema 2 without deleting existing sessions. Older application
+versions must not operate on schema 2. Keep a consistent backup before upgrades:
+  .\.venv\Scripts\python.exe backend\backup.py
+
+API:
+  POST /api/sessions/{id}/jobs : enqueue, returns 202
+  GET  /api/sessions/{id}/jobs : reconnect to persisted jobs
+  GET  /api/jobs/{id}          : state/result
+  POST /api/jobs/{id}/cancel   : stop queued/running work
+  POST /api/jobs/{id}/retry    : bounded explicit retry
+  GET  /api/lab/report?language=en
+  GET  /api/lab/records?language=en
+The old saved-session /transcribe route now returns a durable job (202).
+The old stateless /api/transcribe route returns 410 with migration guidance.
+The 0.11 application has no HTTP path that bypasses the queue for synchronous ASR. The separately preserved 0.10 pilot keeps its original synchronous path.
+
+useInferenceJob() polls with abortable requests, reconnects after interruption,
+and cancels only polling when the page closes. The cancel button calls the server.
+Session.jsx never applies a recovered transcript until the learner requests it.
+Applying a transcript saves first and resets review confirmation.
+
+5. Confidence-aware, correctable feedback
+
+Files: backend\calibration.py, backend\calibration_data.py
+Speech quality features are explicitly uncalibrated measurements until trained
+and evaluated. Routing predicts whether transcript WER is <=10%; feedback predicts
+whether a proposed anchored word difference matches an independently reviewed
+spoken transcript. These are separate targets and separate models per language
+and speech model. Neither target estimates pronunciation quality.
+
+prepare() in calibration_data.py validates ALL recording checksums, review and
+permission fields before inference. It runs installed small and medium, measures
+errors against independent human text and labels proposed changes/omissions/
+additions. Missed actual differences and failed inference are retained in the
+observations, so recall is not inflated by looking only at proposed suggestions.
+
+train() fits regularized logistic models on training participants. It picks a
+threshold from a fixed grid using calibration participants, then checks it once
+on separate test participants. Participant and audio overlap are rejected.
+Promotion requires at least 20 accepted participants in calibration AND test,
+and a Wilson lower bound >=0.8 for the fraction of participants whose accepted
+suggestions are ALL correct. This conservative gate avoids pretending many
+correlated words from one person are independent validation samples.
+Training additionally needs both label classes. Reports retain descriptive
+candidate precision, Brier score, coverage, full-event recall and false positives.
+Failure to meet a gate disables that language/model/target, not the application.
+
+There is currently no supplied qualifying reviewed calibration dataset. No
+artifact has been activated. The complete routing and calibration paths exist,
+but the application correctly uses medium and withholds automatic trusted
+suggestions. Learners can still replay, edit, explicitly review and compare all
+words. Uncertainty is never converted into a confident reading-error diagnosis.
+
+AUTHORIZED CALIBRATION DATA WORKFLOW
+
+Existing pilot consent explicitly prohibits model fitting. Do NOT reuse those
+recordings for this purpose. Use your own adult recordings with explicit
+authorization, or a new consented dataset that permits calibration. A reviewer
+must listen and write what was actually said without copying model output.
+Choose participant-disjoint train/calibration/test partitions before inference.
+Do not replace unknown human labels with "all correct".
+
+Save the following manifest structure in data\calibration\manifest.json, replacing
+placeholders with real, reviewed information. This example is a schema, not data:
+[
+  {
+    "id": "unique-recording-code",
+    "participant": "anonymous-adult-code",
+    "language": "en",
+    "partition": "train",
+    "audio": "audio/recording.wav",
+    "audio_sha256": "actual-SHA256-hex",
+    "reference": "The passage that was shown.",
+    "human_transcript": "The exact words independently heard.",
+    "reviewer": "reviewer-code",
+    "reviewed": true,
+    "authorized_for_calibration": true
+  }
+]
+
+Get a recording checksum:
+  (Get-FileHash data\calibration\audio\recording.wav -Algorithm SHA256).Hash.ToLower()
+
+Build labels and observations:
+  .\.venv\Scripts\python.exe backend\calibration_data.py data\calibration\manifest.json --output data\calibration\prepared
+
+Fit and evaluate a candidate artifact:
+  .\.venv\Scripts\python.exe backend\calibration.py data\calibration\prepared\labels.json --observations data\calibration\prepared\observations.json --output data\calibration\candidate.json
+
+Review the complete candidate report. To use a candidate that passed the gates,
+set this environment variable in the backend terminal before starting it:
+  $env:READLOOPS_CALIBRATION = (Resolve-Path data\calibration\candidate.json).Path
+  powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+
+Disabled or incompatible artifacts always abstain. Editing speech, routing,
+calibration, scoring or model revisions invalidates an old artifact. New pending
+jobs cannot silently reuse an old inference configuration. After a failed test,
+collect a new held-out cohort before another promotion attempt; do not tune on
+the same test outcomes repeatedly. Store private source data only under data/.
+Delete authorized calibration data and derivative models according to that
+dataset's consent, including copies and artifacts if consent requires withdrawal.
+
+TEST AND REPRODUCE
+
+  powershell -ExecutionPolicy Bypass -File .\scripts\check.ps1
+  .\.venv\Scripts\python.exe backend\advanced_smoke.py
+  .\.venv\Scripts\python.exe backend\simulate_learning.py
+
+check.ps1 runs Python dependency checks, backend tests, frontend tests and build.
+advanced_smoke.py uses two existing public FLEURS clips in a temporary database,
+kills one actual child process, verifies retry/recovery and tests real process
+cancellation. It never records the microphone or reads the screen. Results:
+reports\advanced-inference-smoke.json. It is an integration check, not a new
+accuracy benchmark. Existing held-out accuracy reports remain separate.
+
+simulate_learning.py uses a known artificial reward function with delayed
+feedback, fixed seeds and regret curves. Output is explicitly synthetic:
+reports\advanced-policy-simulation.json. Simulated en/el labels are separate
+runs, not evidence about either language or actual adults.
+
+The tests cover queue deduplication/capacity, lease fencing, cancellation, retry
+limits, process timeout, database reopening/migration, deletion, delayed reward
+idempotency, language/assessment isolation, LinUCB updates, known-value OPE,
+unsupported targets, independent-learner splits, calibration leakage and
+abstention, frontend recovery and preventing silent transcript overwrites.
+
+TROUBLESHOOTING
+
+Queued forever: ensure the updated backend is running and Experiments says the
+worker is available. After a crash, allow up to 30 seconds for lease expiry.
+Multiple backends sharing a database do not create extra CPU inference slots.
+
+Model missing: run the already documented free model installer for medium.
+Small is needed only to prepare calibration or activate a validated cascade.
+Do not install GPU/CUDA packages for the Intel integrated GPU.
+
+Job failed: inspect its message, retry up to the attempt limit, record shorter
+audio or type the spoken transcript. Quiet/distorted audio requires review.
+Cancel preserves the recording. Replacing audio invalidates older job results.
+
+No OPE estimate: check missing delayed outcomes, target support and learner
+count. Zero observations is expected before appropriate readings exist.
+No confidence score: expected until reviewed calibration passes every gate.
+
+Pilot configuration changed: do not alter a participant's stored configuration
+to bypass the freeze. Finish an already enrolled cohort with its exact previous
+application version and matching database backup, or use a separate new protocol.
+One active participant was found during release verification. Their exact 0.10 backend and frontend are preserved in compat\pilot_v010, verified against the stored configuration hash. The original pilot.py commands automatically dispatch to this frozen runtime. Use http://127.0.0.1:8000 directly for this cohort; it serves its own original interface and needs no Vite terminal. No participant data or model weights are copied into the snapshot. The manifest detects changes to the retained files. Do not edit the snapshot or change the stored participant configuration.
+
+ENGINEERING BOUNDARIES
+
+SQLite suits this local, single-computer app. Docker packaging could be added;
+Prometheus could expose aggregate queue/latency metrics. Kubernetes would add
+operational complexity without a current multi-host workload. None is required
+to demonstrate the correctness or value of the RL and inference implementation.
+
+This release completes the engineering features, not the evidence collection.
+Human calibration, a consented adult study and demonstrated learning benefit
+cannot be manufactured by code. See PILOT_PROTOCOL.txt and DEMO_SCRIPT.txt.
+
+PRIMARY REFERENCES
+LinUCB: https://arxiv.org/abs/1003.0146
+Doubly robust OPE: https://arxiv.org/abs/1103.4601
+CTranslate2 CPU performance: https://opennmt.net/CTranslate2/performance.html
+Model/data license details: THIRD_PARTY_NOTICES.md
+
