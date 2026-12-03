@@ -17,6 +17,8 @@ frontend/**
 !frontend/vite.config.js
 !frontend/src/
 !frontend/src/**
+!frontend/public/
+!frontend/public/panda.svg
 !reports/
 reports/**
 !reports/benchmark-latest.json

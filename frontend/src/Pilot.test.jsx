@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import React from 'react'
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, expect, it, vi } from 'vitest'
 import { App } from './App.jsx'
 import { api, postJson } from './api.js'
@@ -25,7 +25,7 @@ it('locks the assigned language and uses the server-assigned session ID and poli
   expect(screen.getByRole('button', { name: /English/ }).disabled).toBe(true)
   expect(screen.getByRole('button', { name: 'Practice' }).disabled).toBe(true)
   expect(screen.queryByLabelText('Exercise selection')).toBeNull()
-  fireEvent.click(screen.getAllByRole('button', { name: 'Read', exact: true }).find(button => button.classList.contains('secondary-button')))
+  fireEvent.click(within(screen.getByRole('region', { name: 'Choose a passage' })).getByRole('button', { name: 'Read', exact: true }))
   await waitFor(() => expect(postJson).toHaveBeenCalledWith('/sessions', { id: 'assigned-id', passage_id: next.passage_id, mode: 'adaptive' }))
   await screen.findByText('Pilot reading opened')
 })
