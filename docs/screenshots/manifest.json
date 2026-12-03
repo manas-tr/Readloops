@@ -1,5 +1,5 @@
 {
-  "captured_at": "2026-12-03T13:37:15.305Z",
+  "captured_at": "2026-12-03T18:57:05.411Z",
   "browser": "159.0.8154.6",
   "viewport": {
     "width": 1440,
@@ -13,19 +13,38 @@
       "filename": "readloops-english.png",
       "caption": "English passage selection in the actual local container app.",
       "url": "http://127.0.0.1:8080/",
-      "sha256": "e621ae5c58e0e6149325375c43b0e87b4be6f687bc039343ed220e96a9c265bc"
+      "sha256": "e621ae5c58e0e6149325375c43b0e87b4be6f687bc039343ed220e96a9c265bc",
+      "captured_at": "2026-12-03T13:37:15.305Z"
     },
     {
       "filename": "readloops-greek.png",
       "caption": "Greek practice passage before recording. No microphone or learner data used.",
       "url": "http://127.0.0.1:8080/",
-      "sha256": "8d046e70192b0ae696dae85e66dabf3d0eda8e85e4de6b4cc96b12a0edeb09ae"
+      "sha256": "8d046e70192b0ae696dae85e66dabf3d0eda8e85e4de6b4cc96b12a0edeb09ae",
+      "captured_at": "2026-12-03T13:37:15.305Z"
     },
     {
       "filename": "prometheus-targets.png",
       "caption": "Prometheus scraping the live ReadLoops application and itself.",
+      "captured_at": "2026-12-03T18:57:05.410Z",
       "url": "http://127.0.0.1:9090/targets",
-      "sha256": "4374e75871220d923404e5f3edcde492d9056b92e9ff93c1a3b74e7592ae8ff0"
+      "sha256": "03348ec5dcd221b36cbafb5a1d60fbdf32384b92fd56cecec6fcc61385453fd0",
+      "verified_targets": [
+        {
+          "job": "prometheus",
+          "health": "up",
+          "scrape_url": "http://localhost:9090/metrics",
+          "last_error": "",
+          "last_scrape": "2026-12-03T18:56:57.15553013Z"
+        },
+        {
+          "job": "readloops",
+          "health": "up",
+          "scrape_url": "http://app:8000/metrics",
+          "last_error": "",
+          "last_scrape": "2026-12-03T18:57:03.693003273Z"
+        }
+      ]
     }
   ]
 }
