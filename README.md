@@ -2,6 +2,10 @@
 
 A reading practice app for adults learning English or Greek. Read a passage aloud, check the transcript against the recording, review word differences and complete an exercise. Speech recognition runs locally on the CPU.
 
+[We're Live! ](https://manast2485-readloops.hf.space) | [Hugging Face Space](https://huggingface.co/spaces/ManasT2485/readloops)
+
+The hosted demo keeps the original interface and uses free shared GPU inference. Progress and recordings are temporary, and daily GPU quotas apply. The local setup below runs on your own computer.
+
 ![ReadLoops English passage selection](docs/screenshots/readloops-english.png)
 
 ## What it does
